@@ -1,0 +1,29 @@
+# Claude memory (personal conversations)
+.claude/memory/
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Feng-daily output
+feng-daily/output/
+
+# OS junk
+.DS_Store
+*.swp
+*.swo
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*

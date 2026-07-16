@@ -1,0 +1,6 @@
+{
+  "_说明": "修改 topic_folder 指向你的选题文件夹",
+  "topic_folder": "C~~~/FengDrive/FengVault/FengVault/创业/自媒体话题",
+  "output_folder": "C~/FengMedia/feng-daily/output",
+  "tracking_file": "C~/FengMedia/feng-daily/tracking.json"
+}
