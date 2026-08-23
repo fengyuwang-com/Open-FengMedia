@@ -27,3 +27,7 @@ feng-daily/output/
 .idea/
 .vscode/
 *.sublime-*
+
+# WebUI dependencies & build output
+webui/node_modules/
+webui/dist/

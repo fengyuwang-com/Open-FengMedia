@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'FengMedia' %></title>
+  <link rel="stylesheet" href="/css/style.css?v=2">
+  <script src="/vendor/mermaid.min.js"></script>
+  <script>mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{background:'#ffffff',primaryColor:'#e8f5e9',primaryBorderColor:'#2e7d32',secondaryColor:'#fff3e0',tertiaryColor:'#e3f2fd',primaryTextColor:'#1a1d23',secondaryTextColor:'#1a1d23',tertiaryTextColor:'#1a1d23',clusterBkg:'#f3f4f6',clusterBorder:'#9ca3af',lineColor:'#6b7280',textColor:'#1a1d23',nodeTextColor:'#1a1d23',fontSize:'15px',fontFamily:'system-ui,sans-serif'},flowchart:{htmlLabels:true,curve:'basis',padding:20}});</script>
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="sidebar-logo">FengMedia</a>
+        <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="切换侧栏">✕</button>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a href="/" class="nav-item">🗺️ 作战地图</a></li>
+        <li><a href="/topics" class="nav-item">📝 选题库</a></li>
+        <li><a href="/checkin" class="nav-item">✅ 每日打卡</a></li>
+      </ul>
+      <div class="sidebar-foot">本地控制台 · 自主可控</div>
+    </nav>
+    <main class="main-content" id="mainContent">
+      <div class="topbar">
+        <button class="menu-toggle" type="button" id="menuToggle" aria-label="展开菜单">☰</button>
+        <span class="topbar-title"><%= title || 'FengMedia' %></span>
+      </div>
+      <%- body %>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      var sidebar = document.getElementById('sidebar');
+      var toggle = document.getElementById('menuToggle');
+      var closeBtn = document.getElementById('sidebarToggle');
+      var main = document.getElementById('mainContent');
+      function openSidebar() { sidebar.classList.add('open'); if (toggle) toggle.style.display = 'none'; if (main) main.classList.add('sidebar-open'); }
+      function closeSidebar() { sidebar.classList.remove('open'); if (toggle) toggle.style.display = ''; if (main) main.classList.remove('sidebar-open'); }
+      if (toggle) toggle.addEventListener('click', openSidebar);
+      if (closeBtn) closeSidebar();
+      if (window.innerWidth > 768) openSidebar();
+    })();
+  </script>
+</body>
+</html>

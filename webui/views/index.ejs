@@ -1,0 +1,40 @@
+<div class="war-room">
+  <section class="card">
+    <h2>🗺️ 系统架构图</h2>
+    <p class="muted">单一真理源：<code>docs/06-编程/00-系统架构图.md</code>。改 md 图，刷新即变。</p>
+    <div class="mermaid-wrap">
+      <pre class="mermaid"><%= mermaid %></pre>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <h3>🛠 工具 / 部署状态</h3>
+      <% if (tools.length === 0) { %>
+        <p class="muted">无数据</p>
+      <% } else { %>
+        <ul class="status-list">
+          <% tools.forEach(function(t){ %>
+            <li>
+              <span class="tool-name"><%= t.name %></span>
+              <span class="badge"><%= t.status %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <h3>📋 今日待办（队列）</h3>
+      <% if (todo.length === 0) { %>
+        <p class="muted">队列已清空 🎉</p>
+      <% } else { %>
+        <ul class="todo-list">
+          <% todo.forEach(function(item){ %>
+            <li><%= item %></li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</div>

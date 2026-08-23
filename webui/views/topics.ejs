@@ -1,0 +1,79 @@
+<div class="topics-page">
+  <div class="toolbar">
+    <select id="dirSelect">
+      <option value="财经吐槽">财经吐槽</option>
+      <option value="程序员金融">程序员金融</option>
+      <option value="戳破大V">戳破大V</option>
+      <option value="生活花絮">生活花絮</option>
+    </select>
+    <input id="titleInput" type="text" placeholder="新选题标题…" />
+    <button id="addBtn" class="btn">＋ 添加</button>
+  </div>
+
+  <div id="topicGroups"></div>
+</div>
+
+<script>
+  const DIRS = ['财经吐槽', '程序员金融', '戳破大V', '生活花絮'];
+
+  async function load() {
+    const res = await fetch('/api/topics');
+    const topics = await res.json();
+    const groups = {};
+    DIRS.forEach(d => groups[d] = []);
+    topics.forEach(t => { (groups[t.dir] = groups[t.dir] || []).push(t); });
+
+    const root = document.getElementById('topicGroups');
+    root.innerHTML = '';
+    DIRS.forEach(d => {
+      const sec = document.createElement('section');
+      sec.className = 'card';
+      const done = groups[d].filter(t => t.done).length;
+      sec.innerHTML = '<h3>' + d + ' <span class="muted">(' + done + '/' + groups[d].length + ')</span></h3>';
+      const ul = document.createElement('ul');
+      ul.className = 'topic-list';
+      groups[d].forEach(t => {
+        const li = document.createElement('li');
+        li.className = t.done ? 'done' : '';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = t.done;
+        cb.onchange = () => toggle(t.id, cb.checked);
+        const label = document.createElement('span');
+        label.textContent = t.title + (t.done && t.postedAt ? ' · ' + t.postedAt : '');
+        li.appendChild(cb);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      root.appendChild(sec);
+    });
+  }
+
+  async function toggle(id, done) {
+    await fetch('/api/topics/' + id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ done })
+    });
+    load();
+  }
+
+  async function add() {
+    const dir = document.getElementById('dirSelect').value;
+    const title = document.getElementById('titleInput').value.trim();
+    if (!title) return;
+    await fetch('/api/topics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, dir })
+    });
+    document.getElementById('titleInput').value = '';
+    load();
+  }
+
+  document.getElementById('addBtn').onclick = add;
+  document.getElementById('titleInput').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+
+  load();
+</script>

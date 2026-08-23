@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fengmedia-ui",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:~/FengMedia/webui/dist/index.js"],
+      "port": 23457,
+      "url": "http://localhost:23457"
+    }
+  ]
+}

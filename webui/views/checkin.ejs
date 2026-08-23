@@ -1,0 +1,40 @@
+<div class="checkin-page">
+  <section class="card streak-card">
+    <div class="streak-num"><%= streak %></div>
+    <div class="streak-label">连续打卡天数</div>
+    <div class="today-action">
+      <span id="todayDate"></span>
+      <button id="checkinBtn" class="btn btn-primary">✅ 今天发了</button>
+    </div>
+    <p class="muted">规则：每天发 1 条内容。连续 3 天没发 = 欠一顿饭。</p>
+  </section>
+
+  <section class="card">
+    <h3>📅 打卡记录</h3>
+    <div class="records-table">
+      <div class="row head"><span>日期</span><span>发了没</span><span>内容</span></div>
+      <% records.slice().reverse().forEach(function(r){ %>
+        <div class="row">
+          <span><%= r.date %></span>
+          <span><%= r.posted ? '✅' : '❌' %></span>
+          <span><%= r.note || '—' %></span>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+</div>
+
+<script>
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('todayDate').textContent = today;
+
+  document.getElementById('checkinBtn').onclick = async function() {
+    const note = prompt('今天发了啥？（留空也行）') || '';
+    await fetch('/api/checkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date: today, posted: true, note })
+    });
+    location.reload();
+  };
+</script>
