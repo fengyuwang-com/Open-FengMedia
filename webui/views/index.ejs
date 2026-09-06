@@ -1,40 +1,93 @@
-<div class="war-room">
-  <section class="card">
-    <h2>🗺️ 系统架构图</h2>
-    <p class="muted">单一真理源：<code>docs/06-编程/00-系统架构图.md</code>。改 md 图，刷新即变。</p>
-    <div class="mermaid-wrap">
-      <pre class="mermaid"><%= mermaid %></pre>
+<div class="home">
+  <section class="card big-actions">
+    <h2>🎬 今天干什么？点一个</h2>
+    <div class="btn-row">
+      <div class="big-btn">
+        <button onclick="runJob('script')">1. 写文案</button>
+        <select id="topicSel">
+          <option value="">自动取第一条待办选题</option>
+          <% topics.forEach(function(t){ %>
+            <option value="<%= t.id %>"><%= t.id %> · <%= t.title %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="big-btn">
+        <button onclick="runJob('video')">2. 做视频</button>
+        <select id="scriptSel">
+          <option value="">先选一篇文案</option>
+          <% scripts.forEach(function(s){ %>
+            <option value="<%= s %>"><%= s %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="big-btn">
+        <button onclick="runJob('publish')">3. 发布</button>
+        <select id="videoSel">
+          <option value="">先选一个成品</option>
+          <% items.forEach(function(v){ %>
+            <option value="<%= v.video %>"><%= v.tid %> · <%= v.title %></option>
+          <% }); %>
+        </select>
+      </div>
     </div>
+    <pre id="runLog" class="run-log" style="display:none"></pre>
   </section>
 
-  <div class="two-col">
-    <section class="card">
-      <h3>🛠 工具 / 部署状态</h3>
-      <% if (tools.length === 0) { %>
-        <p class="muted">无数据</p>
-      <% } else { %>
-        <ul class="status-list">
-          <% tools.forEach(function(t){ %>
-            <li>
-              <span class="tool-name"><%= t.name %></span>
-              <span class="badge"><%= t.status %></span>
-            </li>
-          <% }); %>
-        </ul>
-      <% } %>
-    </section>
+  <section class="card">
+    <h2>📁 videos/ 成品（共 <%= items.length %> 条，双击即播）</h2>
+    <% if (items.length === 0) { %>
+      <p class="muted">还没有成品，点上面的「2. 做视频」。</p>
+    <% } else { %>
+      <div class="video-grid">
+        <% items.forEach(function(v){ %>
+          <div class="video-card">
+            <video src="/v/<%= v.video %>" controls preload="metadata"></video>
+            <div class="video-title"><%= v.tid %> · <%= v.title %></div>
+            <div class="video-meta">
+              <% if (v.hasScript) { %><span>📝</span><% } %>
+              <% if (v.hasAudio) { %><span>🔊</span><% } %>
+              <span>🖼️×<%= v.images %></span>
+              <% if (v.published) { %><span class="badge">✅已发</span><% } else { %><span class="badge">⏳待发</span><% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </section>
 
-    <section class="card">
-      <h3>📋 今日待办（队列）</h3>
-      <% if (todo.length === 0) { %>
-        <p class="muted">队列已清空 🎉</p>
-      <% } else { %>
-        <ul class="todo-list">
-          <% todo.forEach(function(item){ %>
-            <li><%= item %></li>
-          <% }); %>
-        </ul>
-      <% } %>
-    </section>
-  </div>
+  <details class="card advanced">
+    <summary>▶ 高级（旧 7 页：作战地图/流水线/选题库/日历/打卡/Harness/视频产出）</summary>
+    <ul class="adv-links">
+      <li><a href="/pipeline">🎬 流水线状态</a></li>
+      <li><a href="/videos">📹 视频产出（旧版）</a></li>
+      <li><a href="/calendar">📅 内容日历</a></li>
+      <li><a href="/topics">📝 选题库</a></li>
+      <li><a href="/checkin">✅ 每日打卡</a></li>
+      <li><a href="/harness">🧠 AI Harness 控制台</a></li>
+    </ul>
+  </details>
 </div>
+
+<script>
+async function runJob(action) {
+  const target =
+    action === 'script' ? document.getElementById('topicSel').value :
+    action === 'video' ? document.getElementById('scriptSel').value :
+      document.getElementById('videoSel').value;
+  const log = document.getElementById('runLog');
+  log.style.display = 'block';
+  log.textContent = '跑起来了，别关页面…\n';
+  try {
+    const r = await fetch('/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, target }),
+    });
+    const data = await r.json();
+    log.textContent = (data.log || '') + '\n' + (data.error ? ('❌ ' + data.error) : '✅ 完成，刷新页面看新文件。');
+    if (data.success) setTimeout(() => location.reload(), 1500);
+  } catch (e) {
+    log.textContent = '❌ 请求失败：' + e;
+  }
+}
+</script>

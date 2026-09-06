@@ -1,0 +1,65 @@
+<div class="fm-wrap">
+  <h1 class="fm-page-title">项目驾驶舱</h1>
+  <p class="fm-page-sub">projects/ 里每一部片子的家当一览 —— 绿药丸 = 有，灰药丸 = 无</p>
+  <div class="fm-msg error" id="errBox"></div>
+  <div class="fm-empty" id="loading">正在加载项目…</div>
+  <div class="fm-wall" id="wall"></div>
+</div>
+<script>
+(function () {
+  var errBox = document.getElementById('errBox');
+  function showError(m) { errBox.textContent = m; errBox.classList.add('show'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+
+  function fmtDur(sec) {
+    if (sec == null || !isFinite(sec)) return '—';
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  var BADGES = [
+    ['文案', '文案'], ['cards', '素材'], ['final.mp4', '成片'],
+    ['poster', '海报'], ['upload', '上传包'], ['review', '评审']
+  ];
+
+  fetch('/api/projects').then(function (r) {
+    if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
+      throw new Error((j.error || 'HTTP ' + r.status) + ' ' + (j.detail || ''));
+    });
+    return r.json();
+  }).then(function (data) {
+    document.getElementById('loading').style.display = 'none';
+    var wall = document.getElementById('wall');
+    var list = (data.projects || []);
+    if (!list.length) { wall.outerHTML = '<div class="fm-empty">暂无项目 —— projects/ 下还没有带文案.md 的项目夹</div>'; return; }
+    list.forEach(function (p, i) {
+      var enc = encodeURIComponent(p.name);
+      var pills = BADGES.map(function (b) {
+        return '<span class="fm-pill ' + (p.has[b[0]] ? 'ok' : 'wait') + '">' + b[1] + '</span>';
+      }).join('');
+      var title = esc((p.name.split('_').pop() || p.name).slice(0, 18));
+      var ph = '<div class="ph">' + title + '</div>';
+      var hasCover = p.has && (p.has['final.mp4'] || p.has['cards']);
+      var cover = hasCover ? '<img src="/api/projects/' + enc + '/thumb" alt="" loading="lazy">' : ph;
+      var card = document.createElement('div');
+      card.className = 'fm-pcard';
+      card.style.animationDelay = (i * 0.05) + 's';
+      card.innerHTML =
+        '<div class="cover">' + cover + '</div>' +
+        '<div class="body">' +
+        '<div class="name"><a href="/projects/' + enc + '">' + p.name + '</a></div>' +
+        '<div class="pills">' + pills + '</div>' +
+        '<div class="meta"><span>⏱ ' + fmtDur(p.duration) + '</span>' +
+        (p.last_modified ? '<span>改于 ' + p.last_modified.slice(0, 10) + '</span>' : '') + '</div>' +
+        '</div>';
+      card.addEventListener('click', function () { location.href = '/projects/' + enc; });
+      var im = card.querySelector('img');
+      if (im) im.onerror = function () { im.parentElement.innerHTML = ph; };
+      wall.appendChild(card);
+    });
+  }).catch(function (e) {
+    document.getElementById('loading').style.display = 'none';
+    showError('加载项目失败：' + e.message);
+  });
+})();
+</script>

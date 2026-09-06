@@ -1,0 +1,7 @@
+title: 买东西不是花钱，是价值转换
+project: 2026-09-06_价值转换
+stage: ready_for_click
+bvid: 
+published_at: 
+video: videos/2026-09-06_价值转换_买东西不是花钱，_final.mp4
+mirrored_at: 2026-09-06T06:43:27

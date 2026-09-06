@@ -1,0 +1,78 @@
+<div class="fm-wrap" style="max-width:860px">
+  <h1 class="fm-page-title">AI 文案闸门</h1>
+  <p class="fm-page-sub">AI 只出草稿，人贴回；真门校验不过，永远进不了配音渲染</p>
+
+  <div class="fm-steps-ind">
+    <div class="si active" id="si1"><span class="n">1</span><span class="t">生成草稿</span></div>
+    <div class="line"></div>
+    <div class="si" id="si2"><span class="n">2</span><span class="t">人审过门</span></div>
+  </div>
+
+  <div class="fm-card">
+    <div class="fm-section-label">选题原文（粘贴 vault 选题 / 观点笔记，≥20 字）</div>
+    <textarea class="fm-textarea" id="topic" rows="6" placeholder="粘贴选题原文，AI 会带着丰林人设和六条硬规则帮你生成一份写文案用的 prompt"></textarea>
+    <div style="margin-top:12px"><button class="fm-btn primary" id="genBtn">生成 Prompt（复制去外部 AI）</button></div>
+    <div id="promptWrap" style="display:none;margin-top:16px">
+      <textarea class="fm-textarea" id="prompt" rows="9" readonly style="font-family:var(--font-mono);font-size:12.5px"></textarea>
+      <p style="font-size:12.5px;color:var(--muted);font-family:var(--font-serif);font-style:italic;margin:8px 0 0">
+        ↑ 复制上面的 prompt 发给任意 AI，拿到 Markdown 结果后贴到第二步。
+      </p>
+    </div>
+    <div class="fm-msg error" id="msg1"></div>
+  </div>
+
+  <div class="fm-card">
+    <div class="fm-section-label">贴回 AI 草稿 → 过真门立项</div>
+    <textarea class="fm-textarea" id="script" rows="13" placeholder="粘贴 AI 产出的 Markdown 文案（# 标题 / > 来源: / ## 小节 | 开场…收尾 / > 自反方:）"></textarea>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <input class="fm-input" id="pname" placeholder="项目名（留空自动 = 日期_标题）" style="flex:1;min-width:220px">
+      <button class="fm-btn primary" id="submitBtn">过真门 · 立项</button>
+    </div>
+    <div class="fm-msg error" id="msg2"></div>
+    <div class="fm-msg success" id="msg2ok"></div>
+  </div>
+</div>
+<script>
+(function () {
+  function showMsg(id, text) {
+    var el = document.getElementById(id);
+    el.textContent = text; el.classList.add('show');
+  }
+  function hideMsg(id) { var el = document.getElementById(id); el.classList.remove('show'); }
+
+  document.getElementById('genBtn').addEventListener('click', async function () {
+    var btn = this; btn.disabled = true; hideMsg('msg1');
+    try {
+      var r = await fetch('/api/prompt/generate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic: document.getElementById('topic').value })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error + ' ' + (d.detail || ''));
+      document.getElementById('si1').classList.add('done');
+      document.getElementById('si2').classList.add('active');
+      var box = document.getElementById('prompt');
+      box.value = d.prompt;
+      document.getElementById('promptWrap').style.display = '';
+      box.select();
+    } catch (e) { showMsg('msg1', e.message); }
+    finally { btn.disabled = false; }
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', async function () {
+    var btn = this; btn.disabled = true; hideMsg('msg2'); hideMsg('msg2ok');
+    try {
+      var r = await fetch('/api/prompt/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ script: document.getElementById('script').value,
+                               project_name: document.getElementById('pname').value })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error('🚫 ' + d.error + '　' + (d.detail || ''));
+      document.getElementById('si2').classList.add('done');
+      showMsg('msg2ok', '✅ 真门通过 → 项目已立项，去【项目驾驶舱】打开它点"开始生成"');
+    } catch (e) { showMsg('msg2', e.message); }
+    finally { btn.disabled = false; }
+  });
+})();
+</script>

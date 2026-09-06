@@ -1,0 +1,9 @@
+{
+  "name": "process-bilibili",
+  "description": "B站内容处理全管线：音频下载 → Groq转写 → 规则预处理 → DeepSeek校正(强制标点分段) → 输出同步 → 合并分割 → 清单更新",
+  "version": "1.0.0",
+  "author": "Qiheng",
+  "source": "FengASNI/Profiles/FengAir/Skills/Managed/process-bilibili",
+  "tags": ["bilibili", "pipeline", "transcription", "correction", "deepseek"],
+  "created": "2026-07-23"
+}

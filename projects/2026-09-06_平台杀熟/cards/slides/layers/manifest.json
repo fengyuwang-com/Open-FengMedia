@@ -1,0 +1,125 @@
+{
+ "viewport": [
+  1920,
+  950
+ ],
+ "slides": [
+  {
+   "idx": 0,
+   "base": "base_00.png",
+   "layers": [
+    {
+     "file": "ly00_00.png",
+     "x": 96,
+     "y": 165,
+     "width": 1728,
+     "height": 61
+    },
+    {
+     "file": "ly00_01.png",
+     "x": 96,
+     "y": 279,
+     "width": 1728,
+     "height": 368
+    },
+    {
+     "file": "ly00_02.png",
+     "x": 96,
+     "y": 672,
+     "width": 1728,
+     "height": 236
+    },
+    {
+     "file": "ly00_03.png",
+     "x": 96,
+     "y": 692,
+     "width": 1638,
+     "height": 140
+    }
+   ]
+  },
+  {
+   "idx": 1,
+   "base": "base_01.png",
+   "layers": [
+    {
+     "file": "ly01_00.png",
+     "x": 69,
+     "y": 328,
+     "width": 822,
+     "height": 328
+    },
+    {
+     "file": "ly01_01.png",
+     "x": 69,
+     "y": 868,
+     "width": 822,
+     "height": 81
+    },
+    {
+     "file": "ly01_02.png",
+     "x": 1029,
+     "y": 134,
+     "width": 822,
+     "height": 779
+    }
+   ]
+  },
+  {
+   "idx": 2,
+   "base": "base_02.png",
+   "layers": [
+    {
+     "file": "ly02_00.png",
+     "x": 358,
+     "y": 165,
+     "width": 1204,
+     "height": 121
+    }
+   ]
+  },
+  {
+   "idx": 3,
+   "base": "base_03.png",
+   "layers": []
+  },
+  {
+   "idx": 4,
+   "base": "base_04.png",
+   "layers": [
+    {
+     "file": "ly04_00.png",
+     "x": 522,
+     "y": 165,
+     "width": 876,
+     "height": 123
+    }
+   ]
+  },
+  {
+   "idx": 5,
+   "base": "base_05.png",
+   "layers": []
+  },
+  {
+   "idx": 6,
+   "base": "base_06.png",
+   "layers": [
+    {
+     "file": "ly06_00.png",
+     "x": 69,
+     "y": 323,
+     "width": 822,
+     "height": 419
+    },
+    {
+     "file": "ly06_02.png",
+     "x": 1029,
+     "y": 165,
+     "width": 822,
+     "height": 785
+    }
+   ]
+  }
+ ]
+}

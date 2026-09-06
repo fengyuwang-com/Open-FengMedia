@@ -1,0 +1,7 @@
+title: 免息分期，你赚了吗
+project: 2026-09-06_免息分期
+stage: ready_for_click
+bvid: 
+published_at: 
+video: videos/2026-09-06_免息分期_免息分期，你赚了_final.mp4
+mirrored_at: 2026-09-06T06:24:29

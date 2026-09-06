@@ -1,7 +1,27 @@
 import { Router, Request, Response } from 'express';
+import { spawn } from 'child_process';
+import path from 'path';
 import { FileStore, Topic, CheckinRecord } from '../services/file-store';
+import { HarnessStore } from '../services/harness-store';
 
-export function createApiRoutes(store: FileStore): Router {
+function runHarness(projectDir: string, args: string[]): Promise<{ stdout: string; stderr: string }> {
+  const python = process.platform === 'win32' ? 'python' : 'python3';
+  const script = path.join(projectDir, 'pipeline', 'fenglin_harness.py');
+  return new Promise((resolve, reject) => {
+    const child = spawn(python, [script, ...args], { cwd: projectDir, windowsHide: false });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString(); });
+    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString(); });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve({ stdout, stderr });
+      else reject(new Error(stderr.trim() || stdout.trim() || `本机执行器退出码：${code}`));
+    });
+  });
+}
+
+export function createApiRoutes(store: FileStore, harness: HarnessStore, projectDir: string): Router {
   const router = Router();
 
   // ----- 选题库 -----
@@ -53,6 +73,88 @@ export function createApiRoutes(store: FileStore): Router {
     store.appendCheckin(record);
     const data = store.getCheckin();
     res.json({ success: true, streak: store.getStreak(data.records) });
+  });
+
+  // ----- 丰林 AI Harness -----
+  router.get('/harness/status', (_req: Request, res: Response) => {
+    res.json(harness.getStatus());
+  });
+
+  router.patch('/harness/control', (req: Request, res: Response) => {
+    const { auto_publish, schedule_enabled, timezone } = req.body || {};
+    if (typeof auto_publish !== 'undefined' && typeof auto_publish !== 'boolean') {
+      return res.status(400).json({ error: 'auto_publish 必须是布尔值' });
+    }
+    const control = harness.updateControl({ auto_publish, schedule_enabled, timezone });
+    res.json({ success: true, control });
+  });
+
+  router.post('/harness/draft', async (req: Request, res: Response) => {
+    const event = typeof req.body?.event === 'string' ? req.body.event.trim() : '';
+    const schedule = typeof req.body?.schedule === 'string' ? req.body.schedule.trim() : '';
+    if (!event) return res.status(400).json({ error: '请输入要评价的事件或选题' });
+    try {
+      const result = await runHarness(projectDir, ['draft', '--event', event, ...(schedule ? ['--schedule', schedule] : [])]);
+      res.json({ success: true, result: JSON.parse(result.stdout) });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : '草稿生成失败' });
+    }
+  });
+
+  router.post('/harness/:id/process', async (req: Request, res: Response) => {
+    try {
+      const result = await runHarness(projectDir, ['process', '--id', req.params.id]);
+      res.json({ success: true, result: JSON.parse(result.stdout) });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : '内容加工失败' });
+    }
+  });
+
+  router.post('/harness/:id/release', async (req: Request, res: Response) => {
+    try {
+      const result = await runHarness(projectDir, ['release', '--id', req.params.id]);
+      res.json({ success: true, result: JSON.parse(result.stdout) });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : '发布器启动失败' });
+    }
+  });
+
+  // ----- 单页三按钮：触发本机 pipeline（v0.2）-----
+  // POST /api/run { action: 'script' | 'video' | 'publish', target }
+  //   script:  target=选题id → step1_script.py（不管 tid，全自动取第一条）→ step8_flatten
+  //   video:   target=scripts/文件名 → 按 tid 跑 step1b→step2→step3→step8
+  //   publish: target=videos/文件名 → step4_queue → 提示跑 fengmedia-publish
+  router.post('/run', async (req: Request, res: Response) => {
+    const { action, target } = req.body || {};
+    const python = process.platform === 'win32' ? 'python' : 'python3';
+    const jobs: { [k: string]: string[] } = {
+      script: ['pipeline/run_all.py'],
+      video: ['pipeline/step1b_images.py', 'pipeline/step2_tts.py', 'pipeline/step3c_mpt.py', 'pipeline/step8_flatten.py'],
+      publish: ['pipeline/step4_queue.py'],
+    };
+    const steps = jobs[action as string];
+    if (!steps) return res.status(400).json({ error: 'action 须为 script|video|publish' });
+    const tid = typeof target === 'string' ? target.split('_')[0] : '';
+    const log: string[] = [];
+    try {
+      for (const s of steps) {
+        const needsTid = /step1b|step2|step3|step4|step8/.test(s);
+        const args = needsTid && tid ? [s, tid] : [s];
+        const out = await new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
+          const child = spawn(python, args, { cwd: projectDir });
+          let stdout = '', stderr = '';
+          child.stdout.on('data', (c: Buffer) => { stdout += c.toString(); });
+          child.stderr.on('data', (c: Buffer) => { stderr += c.toString(); });
+          child.on('error', reject);
+          child.on('close', (code) => code === 0 ? resolve({ stdout, stderr }) : reject(new Error((stderr || stdout).trim() || `${s} 退出码 ${code}`)));
+        });
+        const tail = (out.stdout + out.stderr).trim().split('\n').slice(-3).join('\n');
+        log.push(`--- ${s} ---\n${tail}`);
+      }
+      res.json({ success: true, log: log.join('\n') });
+    } catch (e) {
+      res.status(500).json({ error: e instanceof Error ? e.message : '执行失败', log: log.join('\n') });
+    }
   });
 
   return router;

@@ -18,6 +18,10 @@ Desktop.ini
 # Feng-daily output
 feng-daily/output/
 
+# Pipeline output (generated videos, audio, images)
+pipeline/output/
+logs/
+
 # OS junk
 .DS_Store
 *.swp
@@ -31,3 +35,40 @@ feng-daily/output/
 # WebUI dependencies & build output
 webui/node_modules/
 webui/dist/
+
+# Media binaries（视频/大图/字体不入库，正本在本地磁盘）
+tools/social-auto-upload/videos/
+tools/social-auto-upload/media/show/
+audio/
+*.mp4
+*.mp3
+*.TTF
+*.ttf
+
+# Credentials & QR login secrets（登录凭据绝不入库）
+.env
+config/harness.local.json
+content/harness/control.json
+content/harness/jobs.json
+.qrcode_key.json
+qrcode_key.json
+qrcode_key_last.txt
+*.baiduyun.uploading.cfg
+tools/social-auto-upload/biliup_*.txt
+
+# Logs
+tools/social-auto-upload/logs/
+tools/social-auto-upload/*.log
+
+# HyperFrames 渲染中间产物（图片随 composition 复制，正本在 pipeline/output/<tid>/images）
+tools/vids/images/
+
+# 技能库示例素材不入库（38M mp4/avatars），代码已在 skills/hyperframes-animation/
+skills/hyperframes-animation/examples/
+*.opus
+
+# HyperFrames 渲染临时 work 目录
+tools/vids/renders/
+
+# Prompt 工坊贴回留痕（运行时数据，只留在本机）
+content/prompts/

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>FengMedia A线 形象版 composition</title>
+<script type="module">
+/**
+ * VRM 虚拟形象图层 — 供 HyperFrames 渲染
+ * 输入: /assets/avatar/avatar.vrm + visemes.json (step2b 产出)
+ * 渲染: three.js + @pixiv/three-vrm, 口型按 visemes.json 时间轴驱动
+ *
+ * HyperFrames 约定: 全局函数 window.__hf_duration() 返回视频时长(秒)
+ */
+import * as THREE from 'three';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setSize(1920, 1080);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 100);
+camera.position.set(0, 1.35, 2.2);
+
+scene.add(new THREE.DirectionalLight(0xffffff, 1.2)).position.set(1, 2, 2);
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+let vrm = null;
+let visemes = [];
+const clock = new THREE.Clock();
+
+async function load() {
+  const [vrmRes, visRes] = await Promise.all([
+    fetch('/assets/avatar/avatar.vrm').then(r => r.arrayBuffer()),
+    fetch('/visemes.json').then(r => r.json()).catch(() => ({ visemes: [] })),
+  ]);
+  visemes = visRes.visemes || [];
+  const loader = new THREE.GLTFLoader();
+  loader.register(parser => new VRMLoaderPlugin(parser));
+  const gltf = await loader.parseAsync(vrmRes, '');
+  vrm = gltf.userData.vrm;
+  VRMUtils.removeUnnecessaryJoints(gltf.scene);
+  scene.add(gltf.scene);
+  // 面向镜头
+  vrm.scene.rotation.y = Math.PI;
+}
+
+function setShape(name, w) {
+  const em = vrm?.expressionManager;
+  if (!em) return;
+  for (const s of ['aa', 'ee', 'ih', 'oh', 'ou']) em.setValue(s, 0);
+  if (name && name !== 'sil') em.setValue(name, w);
+}
+
+function currentViseme(t) {
+  // 二分/线性查找当前时间的口型
+  for (const v of visemes) {
+    if (t >= v.t && t < v.t + v.d) return v.shape;
+  }
+  return 'sil';
+}
+
+let started = false;
+window.__hf_start = () => { started = true; clock.start(); };
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (vrm && started) {
+    const t = clock.getElapsedTime();
+    const shape = currentViseme(t);
+    // 平滑: 直接设 1.0, 口型切换频率高时视觉上已平滑
+    setShape(shape, shape === 'sil' ? 0 : 1.0);
+    // 呼吸感轻微晃动
+    vrm.scene.position.y = Math.sin(t * 1.2) * 0.005;
+    vrm.update(clock.getDelta());
+  }
+  renderer.render(scene, camera);
+}
+
+load().then(() => loop());
+window.__hf_duration = () => visemes.length ? visemes[visemes.length - 1].t + visemes[visemes.length - 1].d : 10;
+</script>
+<style>html,body{margin:0;background:transparent}#stage{width:1920px;height:1080px}</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+</body>
+</html>

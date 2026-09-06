@@ -1,0 +1,11 @@
+{
+  "endpoint": "https://opencode.ai/zen/go/v1/chat/completions",
+  "model": "glm-5.2",
+  "asset_roots": [
+    "C:~~/FengDrive~~/<sync-disk>/FengVault/创业/自媒体话题",
+    "C:~~/FengDrive~~/<sync-disk>/FengVault/创业/感悟",
+    "content/scripts"
+  ],
+  "max_assets": 6,
+  "max_excerpt_chars": 1800
+}

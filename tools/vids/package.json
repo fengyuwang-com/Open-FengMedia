@@ -1,0 +1,18 @@
+{
+  "name": "vids",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.7.40 preview",
+    "check": "npx --yes hyperframes@0.7.40 lint && npx --yes hyperframes@0.7.40 validate && npx --yes hyperframes@0.7.40 inspect",
+    "render": "npx --yes hyperframes@0.7.40 render",
+    "publish": "npx --yes hyperframes@0.7.40 publish"
+  },
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {}
+}

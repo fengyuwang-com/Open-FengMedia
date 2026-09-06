@@ -1,0 +1,35 @@
+<section class="page-header">
+  <h1>📹 视频产出</h1>
+  <p class="muted">pipeline/output/ 下所有已生成视频</p>
+</section>
+
+<% if (videos.length === 0) { %>
+<div class="card" style="text-align:center;padding:3rem">
+  <p style="font-size:1.2rem;color:var(--text-muted)">🎬 还没有视频</p>
+  <p style="margin-top:0.5rem;color:var(--text-muted)">运行 <code>python pipeline/run_all.py</code> 生成第一个</p>
+</div>
+<% } else { %>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem">
+  <% for (const v of videos) { %>
+  <div class="card video-card">
+    <div class="video-thumb">
+      <% if (v.hasCover) { %>
+        <img src="/api/video-cover/<%= v.id %>" alt="<%= v.title %>" loading="lazy">
+      <% } else { %>
+        <div class="video-placeholder">🎬</div>
+      <% } %>
+      <span class="video-duration"><%= v.duration %></span>
+    </div>
+    <div class="video-info">
+      <h3 style="font-size:0.95rem;margin-bottom:0.3rem;line-height:1.3"><%= v.title %></h3>
+      <div class="video-meta">
+        <span class="badge badge-<%= v.stage === 'rendered' ? 'green' : v.stage === 'queued' ? 'yellow' : 'gray' %>"><%= v.stage %></span>
+        <span><%= v.size %></span>
+        <span><%= v.style %></span>
+        <% if (v.images > 0) { %><span>🖼️ <%= v.images %>图</span><% } %>
+      </div>
+    </div>
+  </div>
+  <% } %>
+</div>
+<% } %>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>吃亏是福，不是鸡汤是博弈论</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0B0E14;
+  font-family:'Microsoft YaHei','Noto Sans SC',sans-serif}
+#band{position:absolute;left:0;bottom:0;width:1920px;height:130px;background:#0B0E14}
+.sub{position:absolute;left:100px;right:100px;bottom:0;height:130px;z-index:5;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font:700 50px/1.3 'Microsoft YaHei';color:#fff}
+.sub .pk{color:#FF8A00;display:inline-block}
+#intro,#outro{position:absolute;left:0;top:0;width:1920px;height:950px;
+  overflow:hidden;z-index:9}
+#outro{opacity:0}
+#intro img,#outro img{width:100%;height:100%;object-fit:cover}
+#bar{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#FF8A00;
+  transform:scaleX(0);transform-origin:left;z-index:10}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+</head><body>
+<div id="root" data-composition-id="P20260906" data-width="1920" data-height="1080" data-duration="208.93"
+     style="position:absolute;inset:0;width:1920px;height:1080px;background:#0B0E14">
+  <div class="clip" data-start="0" data-duration="208.93" data-track-index="1"
+       style="position:absolute;inset:0;background:#0B0E14"></div>
+
+    <div id="c0" style="position:absolute;inset:0;opacity:0">
+      <img src="images/slides/layers/base_01.png" alt=""
+                   style="position:absolute;left:0;top:0;width:1920px;height:950px;object-fit:cover">
+<img id="ly0_0" src="images/slides/layers/ly01_00.png" alt="" style="position:absolute;left:69px;top:308px;width:822px;height:328px;opacity:0">
+<img id="ly0_1" src="images/slides/layers/ly01_01.png" alt="" style="position:absolute;left:69px;top:827px;width:822px;height:81px;opacity:0">
+<img id="ly0_2" src="images/slides/layers/ly01_02.png" alt="" style="position:absolute;left:1029px;top:384px;width:822px;height:237px;opacity:0">
+      <div id="s0_0" class="sub" style="opacity:0"><span class="pk">吃亏</span>是福，这话你从小听到大，多半当成安慰人的场面话。</div><div id="s0_1" class="sub" style="opacity:0">但我要告诉你，这句话背后是一整套拿过诺贝尔奖的数学：<span class="pk">博弈论</span>。</div><div id="s0_2" class="sub" style="opacity:0">一九九四年纳什他们拿奖，后来<span class="pk">实验</span>学家用计算机把这句话验证了个底朝天。</div><div id="s0_3" class="sub" style="opacity:0">以后再有人拿这话劝你咽下委屈，你就知道该不该听。</div><div id="s0_4" class="sub" style="opacity:0">今天三刀，讲清楚<span class="pk">吃亏</span>什么时候是福，什么时候是纯亏，</div><div id="s0_5" class="sub" style="opacity:0">以及老祖宗这句话的使用说明书。</div>
+    </div>
+
+    <div id="c1" style="position:absolute;inset:0;opacity:0">
+      <img src="images/slides/layers/base_02.png" alt=""
+                   style="position:absolute;left:0;top:0;width:1920px;height:950px;object-fit:cover">
+<img id="ly1_0" src="images/slides/layers/ly02_00.png" alt="" style="position:absolute;left:413px;top:165px;width:1094px;height:121px;opacity:0">
+      <div id="s1_0" class="sub" style="opacity:0">先看反面：什么时候<span class="pk">吃亏</span>不享福？</div><div id="s1_1" class="sub" style="opacity:0">一锤子买卖的时候。</div><div id="s1_2" class="sub" style="opacity:0">景区的饭馆敢宰你，因为它知道你这一辈子就来了这一次，没有下次。</div><div id="s1_3" class="sub" style="opacity:0"><span class="pk">博弈论</span>把这叫一次性博弈，理论预言一次性博弈里作弊是划算的，</div><div id="s1_4" class="sub" style="opacity:0">坑你没有任何后果。</div><div id="s1_5" class="sub" style="opacity:0">为什么火车站的东西又贵又差，小区门口的包子铺却实在？</div><div id="s1_6" class="sub" style="opacity:0">不是老板人品有差别，是博弈结构有差别。</div><div id="s1_7" class="sub" style="opacity:0">就像路边摊赚完就跑，社区店靠回头。</div><div id="s1_8" class="sub" style="opacity:0">旅游区的纪念品、机场的餐厅、一次性装修队，全是同一个结构，</div><div id="s1_9" class="sub" style="opacity:0">进去之前就要把<span class="pk">预期</span>调到最低。</div><div id="s1_10" class="sub" style="opacity:0">看懂这一条，你就明白：防人的关键不是看脸，是看他还想不想见你第二次。</div>
+    </div>
+
+    <div id="c2" style="position:absolute;inset:0;opacity:0">
+      <img src="images/slides/layers/base_03.png" alt=""
+                   style="position:absolute;left:0;top:0;width:1920px;height:950px;object-fit:cover">
+      <div id="s2_0" class="sub" style="opacity:0">那什么时候<span class="pk">吃亏</span>是福？</div><div id="s2_1" class="sub" style="opacity:0">博弈学家阿克塞尔罗德组织过一场著名的计算机锦标赛，</div><div id="s2_2" class="sub" style="opacity:0">把各种策略两两对打，冠军策略简单到只有两条：第一步合作，</div><div id="s2_3" class="sub" style="opacity:0">你坑我我就反击，你改好我立刻翻篇。</div><div id="s2_4" class="sub" style="opacity:0">这个策略叫一报还一报，它赢的原因就一个：长期来看，</div><div id="s2_5" class="sub" style="opacity:0">让利的人合作机会最多。</div><div id="s2_6" class="sub" style="opacity:0">小区门口那个总多送你一把葱的老板，看着<span class="pk">吃亏</span>，</div><div id="s2_7" class="sub" style="opacity:0">其实买下了你十年的回头客。</div><div id="s2_8" class="sub" style="opacity:0"><span class="pk">经济学</span>里这叫重复博弈催生合作：只要明天还要见面，</div><div id="s2_9" class="sub" style="opacity:0">今天让一步就是最划算的招。</div><div id="s2_10" class="sub" style="opacity:0">这跟做生意搞开业酬宾是一个道理：眼前让出去的利，是买未来的流量。</div><div id="s2_11" class="sub" style="opacity:0"><span class="pk">吃亏</span>是福的福字，利息在后头，本金是信任。</div>
+    </div>
+
+    <div id="c3" style="position:absolute;inset:0;opacity:0">
+      <img src="images/slides/layers/base_04.png" alt=""
+                   style="position:absolute;left:0;top:0;width:1920px;height:950px;object-fit:cover">
+<img id="ly3_0" src="images/slides/layers/ly04_00.png" alt="" style="position:absolute;left:468px;top:165px;width:985px;height:123px;opacity:0">
+      <div id="s3_0" class="sub" style="opacity:0">第三刀是使用说明，也是大多数人用错的地方。</div><div id="s3_1" class="sub" style="opacity:0"><span class="pk">吃亏</span>是福有三个前提。</div><div id="s3_2" class="sub" style="opacity:0">第一，对方得知道你让了利，悄悄<span class="pk">吃亏</span>不叫大度，叫冤大头，</div><div id="s3_3" class="sub" style="opacity:0">信息传不出去的让步没有利息。</div><div id="s3_4" class="sub" style="opacity:0">第二，对方还得有下次，跟一锤子买卖的对手讲<span class="pk">吃亏</span>是福，</div><div id="s3_5" class="sub" style="opacity:0">那是把肉喂了狼还盼它记情。</div><div id="s3_6" class="sub" style="opacity:0">第三，反击要跟得上，一报还一报的核心不是老好人，是你敢反击。</div><div id="s3_7" class="sub" style="opacity:0">就像给邻居常备药，他记你十年；</div><div id="s3_8" class="sub" style="opacity:0">给骗子转钱，他只会拉黑你。</div><div id="s3_9" class="sub" style="opacity:0">好人才有牙齿。</div><div id="s3_10" class="sub" style="opacity:0">多少人<span class="pk">吃亏</span>吃成了习惯，就是三条一条都没占，光剩下亏。</div><div id="s3_11" class="sub" style="opacity:0">三条缺一条，<span class="pk">吃亏</span>就只是吃亏，跟福字没有任何关系。</div>
+    </div>
+
+    <div id="c4" style="position:absolute;inset:0;opacity:0">
+      <img src="images/slides/layers/base_05.png" alt=""
+                   style="position:absolute;left:0;top:0;width:1920px;height:950px;object-fit:cover">
+      <div id="s4_0" class="sub" style="opacity:0">收尾三招。</div><div id="s4_1" class="sub" style="opacity:0">第一招，识别长期关系，天天见面的、跑不了的选择让利，</div><div id="s4_2" class="sub" style="opacity:0">一次交易的该防就防；</div><div id="s4_3" class="sub" style="opacity:0">第二招，让利要出声，不是邀功，是让对方知道这份情记在账上；</div><div id="s4_4" class="sub" style="opacity:0">第三招，被坑一次就降级，他坑你你退半步，他改了他进一步，</div><div id="s4_5" class="sub" style="opacity:0">永远给对手留一个改过的门。</div><div id="s4_6" class="sub" style="opacity:0">老祖宗说<span class="pk">吃亏</span>是福，不是说傻人有傻报，是说在长久的重复博弈里，</div><div id="s4_7" class="sub" style="opacity:0">会让利的人路越走越宽。</div><div id="s4_8" class="sub" style="opacity:0">数学不骗人：短期的精明换长期的孤立，长期的让利换长期的活路。</div><div id="s4_9" class="sub" style="opacity:0">这不是道德，是数学。</div><div id="s4_10" class="sub" style="opacity:0">要是还没想出来，说明你的亏白吃了，回头把今天三条前提对一对。</div><div id="s4_11" class="sub" style="opacity:0">评论区说说，你吃过哪次亏，后来变成了福？</div>
+    </div>
+  <div id="intro"><img src="images/slides/video/slide_00.png" alt=""></div>
+  <div id="outro"><img src="images/slides/video/slide_06.png" alt=""></div>
+  <div id="band"></div>
+  <div id="bar"></div>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+tl.fromTo('#s0_0',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},0.09);
+tl.to('#s0_0',{opacity:0,duration:.18},4.36);
+tl.fromTo('#s0_0 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},0.21);
+tl.fromTo('#s0_1',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},4.98);
+tl.to('#s0_1',{opacity:0,duration:.18},9.90);
+tl.fromTo('#s0_1 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},5.10);
+tl.fromTo('#s0_2',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},10.51);
+tl.to('#s0_2',{opacity:0,duration:.18},16.45);
+tl.fromTo('#s0_2 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},10.63);
+tl.fromTo('#s0_3',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},17.06);
+tl.to('#s0_3',{opacity:0,duration:.18},20.85);
+tl.fromTo('#s0_4',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},21.47);
+tl.to('#s0_4',{opacity:0,duration:.18},25.47);
+tl.fromTo('#s0_4 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},21.59);
+tl.fromTo('#s0_5',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},26.09);
+tl.to('#s0_5',{opacity:0,duration:.18},28.29);
+tl.fromTo('#c0',{opacity:0},{opacity:1,duration:.35,ease:'power1.out'},0.09);
+tl.fromTo('#ly0_0',{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power2.out'},0.21);
+tl.fromTo('#ly0_1',{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power2.out'},0.33);
+tl.fromTo('#ly0_2',{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power2.out'},0.45);
+tl.to('#c0',{opacity:0,duration:.3},28.34);
+tl.fromTo('#s1_0',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},28.62);
+tl.to('#s1_0',{opacity:0,duration:.18},30.98);
+tl.fromTo('#s1_0 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},28.74);
+tl.fromTo('#s1_1',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},31.58);
+tl.to('#s1_1',{opacity:0,duration:.18},32.82);
+tl.fromTo('#s1_2',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},33.41);
+tl.to('#s1_2',{opacity:0,duration:.18},38.62);
+tl.fromTo('#s1_3',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},39.24);
+tl.to('#s1_3',{opacity:0,duration:.18},44.53);
+tl.fromTo('#s1_3 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},39.36);
+tl.fromTo('#s1_4',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},45.11);
+tl.to('#s1_4',{opacity:0,duration:.18},46.23);
+tl.fromTo('#s1_5',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},46.83);
+tl.to('#s1_5',{opacity:0,duration:.18},50.91);
+tl.fromTo('#s1_6',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},51.53);
+tl.to('#s1_6',{opacity:0,duration:.18},54.63);
+tl.fromTo('#s1_7',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},55.23);
+tl.to('#s1_7',{opacity:0,duration:.18},58.16);
+tl.fromTo('#s1_8',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},58.78);
+tl.to('#s1_8',{opacity:0,duration:.18},63.75);
+tl.fromTo('#s1_9',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},64.33);
+tl.to('#s1_9',{opacity:0,duration:.18},66.64);
+tl.fromTo('#s1_9 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},64.45);
+tl.fromTo('#s1_10',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},67.26);
+tl.to('#s1_10',{opacity:0,duration:.18},73.10);
+tl.fromTo('#c1',{opacity:0},{opacity:1,duration:.35,ease:'power1.out'},28.62);
+tl.fromTo('#ly1_0',{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power2.out'},28.74);
+tl.to('#c1',{opacity:0,duration:.3},73.14);
+tl.fromTo('#s2_0',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},73.42);
+tl.to('#s2_0',{opacity:0,duration:.18},75.01);
+tl.fromTo('#s2_0 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},73.55);
+tl.fromTo('#s2_1',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},75.62);
+tl.to('#s2_1',{opacity:0,duration:.18},79.38);
+tl.fromTo('#s2_2',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},79.98);
+tl.to('#s2_2',{opacity:0,duration:.18},84.58);
+tl.fromTo('#s2_3',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},85.19);
+tl.to('#s2_3',{opacity:0,duration:.18},87.83);
+tl.fromTo('#s2_4',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},88.45);
+tl.to('#s2_4',{opacity:0,duration:.18},92.46);
+tl.fromTo('#s2_5',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},93.09);
+tl.to('#s2_5',{opacity:0,duration:.18},94.71);
+tl.fromTo('#s2_6',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},95.32);
+tl.to('#s2_6',{opacity:0,duration:.18},98.82);
+tl.fromTo('#s2_6 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},95.44);
+tl.fromTo('#s2_7',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},99.43);
+tl.to('#s2_7',{opacity:0,duration:.18},101.18);
+tl.fromTo('#s2_8',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},101.80);
+tl.to('#s2_8',{opacity:0,duration:.18},106.23);
+tl.fromTo('#s2_8 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},101.92);
+tl.fromTo('#s2_9',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},106.83);
+tl.to('#s2_9',{opacity:0,duration:.18},108.70);
+tl.fromTo('#s2_10',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},109.31);
+tl.to('#s2_10',{opacity:0,duration:.18},114.30);
+tl.fromTo('#s2_11',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},114.91);
+tl.to('#s2_11',{opacity:0,duration:.18},118.22);
+tl.fromTo('#s2_11 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},115.03);
+tl.fromTo('#c2',{opacity:0},{opacity:1,duration:.35,ease:'power1.out'},73.42);
+tl.to('#c2',{opacity:0,duration:.3},118.26);
+tl.fromTo('#s3_0',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},118.54);
+tl.to('#s3_0',{opacity:0,duration:.18},121.77);
+tl.fromTo('#s3_1',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},122.38);
+tl.to('#s3_1',{opacity:0,duration:.18},124.00);
+tl.fromTo('#s3_1 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},122.50);
+tl.fromTo('#s3_2',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},124.61);
+tl.to('#s3_2',{opacity:0,duration:.18},129.47);
+tl.fromTo('#s3_2 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},124.73);
+tl.fromTo('#s3_3',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},130.10);
+tl.to('#s3_3',{opacity:0,duration:.18},132.21);
+tl.fromTo('#s3_4',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},132.83);
+tl.to('#s3_4',{opacity:0,duration:.18},137.35);
+tl.fromTo('#s3_4 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},132.95);
+tl.fromTo('#s3_5',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},137.95);
+tl.to('#s3_5',{opacity:0,duration:.18},139.90);
+tl.fromTo('#s3_6',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},140.53);
+tl.to('#s3_6',{opacity:0,duration:.18},145.34);
+tl.fromTo('#s3_7',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},145.96);
+tl.to('#s3_7',{opacity:0,duration:.18},148.31);
+tl.fromTo('#s3_8',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},148.93);
+tl.to('#s3_8',{opacity:0,duration:.18},151.10);
+tl.fromTo('#s3_9',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},151.69);
+tl.to('#s3_9',{opacity:0,duration:.18},152.73);
+tl.fromTo('#s3_10',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},153.34);
+tl.to('#s3_10',{opacity:0,duration:.18},157.41);
+tl.fromTo('#s3_10 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},153.46);
+tl.fromTo('#s3_11',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},158.03);
+tl.to('#s3_11',{opacity:0,duration:.18},162.06);
+tl.fromTo('#s3_11 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},158.15);
+tl.fromTo('#c3',{opacity:0},{opacity:1,duration:.35,ease:'power1.out'},118.54);
+tl.fromTo('#ly3_0',{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power2.out'},118.66);
+tl.to('#c3',{opacity:0,duration:.3},162.11);
+tl.fromTo('#s4_0',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},162.39);
+tl.to('#s4_0',{opacity:0,duration:.18},163.13);
+tl.fromTo('#s4_1',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},163.73);
+tl.to('#s4_1',{opacity:0,duration:.18},168.31);
+tl.fromTo('#s4_2',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},168.92);
+tl.to('#s4_2',{opacity:0,duration:.18},170.42);
+tl.fromTo('#s4_3',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},171.03);
+tl.to('#s4_3',{opacity:0,duration:.18},175.84);
+tl.fromTo('#s4_4',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},176.42);
+tl.to('#s4_4',{opacity:0,duration:.18},180.67);
+tl.fromTo('#s4_5',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},181.30);
+tl.to('#s4_5',{opacity:0,duration:.18},183.06);
+tl.fromTo('#s4_6',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},183.69);
+tl.to('#s4_6',{opacity:0,duration:.18},188.68);
+tl.fromTo('#s4_6 .pk',{scale:1.35,color:'#ffffff'},{scale:1,color:'#FF8A00',duration:.3,ease:'power3.out'},183.81);
+tl.fromTo('#s4_7',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},189.28);
+tl.to('#s4_7',{opacity:0,duration:.18},191.06);
+tl.fromTo('#s4_8',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},191.67);
+tl.to('#s4_8',{opacity:0,duration:.18},197.34);
+tl.fromTo('#s4_9',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},197.94);
+tl.to('#s4_9',{opacity:0,duration:.18},199.46);
+tl.fromTo('#s4_10',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},200.09);
+tl.to('#s4_10',{opacity:0,duration:.18},204.83);
+tl.fromTo('#s4_11',{opacity:0,y:18},{opacity:1,y:0,duration:.22,ease:'power2.out'},205.44);
+tl.to('#s4_11',{opacity:0,duration:.18},208.72);
+tl.fromTo('#c4',{opacity:0},{opacity:1,duration:.35,ease:'power1.out'},162.39);
+tl.fromTo('#intro img',{y:30},{y:0,duration:.7,ease:'power2.out'},0);
+tl.to('#intro',{opacity:0,duration:.45,ease:'power1.in'},4.18);
+tl.set('#intro',{display:'none'},4.63);
+tl.fromTo('#outro',{opacity:0},{opacity:1,duration:.5},205.83);
+tl.fromTo('#outro img',{y:30},{y:0,duration:.6,ease:'power2.out'},205.83);
+tl.to('#bar',{scaleX:1,duration:208.93,ease:'none'},0);
+window.__timelines['P20260906'] = tl;
+</script></body></html>

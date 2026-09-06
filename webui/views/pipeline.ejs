@@ -1,0 +1,59 @@
+<section class="page-header">
+  <h1>🎬 流水线状态</h1>
+  <p class="muted">A线全自动 AI 出片 + B线人主 AI 辅</p>
+</section>
+
+<% for (const line of pipeline) { %>
+<div class="card" style="margin-bottom:1.5rem">
+  <h2 style="margin-bottom:1rem;font-size:1.1rem"><%= line.line %></h2>
+  <table class="table">
+    <thead><tr><th>阶段</th><th>脚本</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>
+    <% for (const s of line.stages) { %>
+      <tr>
+        <td><strong><%= s.name %></strong></td>
+        <td><code style="font-size:0.8rem;background:#f3f4f6;padding:2px 6px;border-radius:4px"><%= s.script %></code></td>
+        <td><%= s.status %></td>
+        <td class="text-muted"><%= s.note %></td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.5rem">
+  <div class="stat-tile">
+    <div class="stat-label">已生成视频</div>
+    <div class="stat-value"><%= videoCount %></div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-label">总大小</div>
+    <div class="stat-value"><%= totalSizeMB %></div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-label">待发布</div>
+    <div class="stat-value"><%= pendingCount %></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2 style="margin-bottom:0.8rem;font-size:1.1rem">🚀 一键运行</h2>
+  <pre style="background:#1a1d23;color:#e5e7eb;padding:1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto"><code># A线全自动（含爬虫）
+python pipeline/run_all.py --full
+
+# A线全自动（已有选题）
+python pipeline/run_all.py
+
+# 指定选题，从TTS开始
+python pipeline/run_all.py --tid t003
+
+# B线：语音转文字
+python pipeline/stepB1_transcribe.py 视频.mp4
+
+# B线：高光剪辑
+python pipeline/stepB2_clip.py pipeline/output/xxx/transcript.json --source 视频.mp4
+
+# 发布B站
+AUTO_PUBLISH=1 python tools/social-auto-upload/batch_upload_v4_cover_api.py</code></pre>
+</div>

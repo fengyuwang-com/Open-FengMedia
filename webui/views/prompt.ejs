@@ -1,0 +1,363 @@
+<div class="fm-wrap">
+  <h1 class="fm-page-title">Prompt 工坊</h1>
+  <p class="fm-page-sub">每个创作环节一个 Prompt：出 Prompt → 人贴到 DeepSeek/通义/Kimi 网页版 → 结果贴回 → 机器校验落盘。零 key，贴回 = 人审。</p>
+
+  <div class="fm-steps-ind">
+    <div class="si active" id="si1"><span class="n">1</span><span class="t">出 Prompt</span></div>
+    <div class="line"></div>
+    <div class="si" id="si2"><span class="n">2</span><span class="t">贴回校验</span></div>
+    <div class="line"></div>
+    <div class="si" id="si3"><span class="n">3</span><span class="t">落盘</span></div>
+  </div>
+
+  <div class="pw-layout">
+    <aside class="fm-card pw-side">
+      <div class="fm-section-label">任务清单</div>
+      <div id="pwTaskList"></div>
+    </aside>
+
+    <section class="pw-main">
+      <div class="fm-card">
+        <div class="fm-section-label" id="pwTaskTitle">素材输入</div>
+        <p class="pw-desc" id="pwTaskDesc"></p>
+        <div id="pwInputs"></div>
+        <div id="pwVaultWrap" style="display:none">
+          <div class="fm-section-label">素材库文件（自媒体话题）</div>
+          <div class="pw-vault-tools">
+            <button class="fm-btn sm" id="pwVaultAll" type="button">全选</button>
+            <button class="fm-btn sm ghost" id="pwVaultNone" type="button">清空</button>
+            <span class="pw-jump-label" id="pwVaultNote"></span>
+          </div>
+          <div class="pw-vault" id="pwVault"></div>
+          <p class="pw-desc" style="margin-top:8px">出 Prompt 会把选中文件合并为素材；贴回时多篇之间用只含 --- 的行分隔。</p>
+        </div>
+        <div id="pwProjectWrap" style="display:none;margin-top:14px">
+          <div class="fm-section-label">写入项目</div>
+          <select class="fm-input" id="pwProject"></select>
+        </div>
+        <div style="margin-top:16px"><button class="fm-btn primary" id="pwBuild" type="button">出 Prompt</button></div>
+        <div id="pwPromptWrap" style="display:none;margin-top:16px">
+          <div class="fm-section-label">Prompt（复制 → 贴到在线模型）</div>
+          <textarea class="fm-textarea" id="pwPrompt" rows="12" readonly style="font-family:var(--font-mono);font-size:12.5px"></textarea>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="fm-btn sm" id="pwCopy" type="button">复制 Prompt</button>
+            <span class="pw-jump-label">打开在线模型：</span>
+            <a class="fm-btn sm" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a>
+            <a class="fm-btn sm" href="https://tongyi.aliyun.com/" target="_blank" rel="noopener">通义</a>
+            <a class="fm-btn sm" href="https://kimi.moonshot.cn/" target="_blank" rel="noopener">Kimi</a>
+            <a class="fm-btn sm" href="https://www.doubao.com/chat/" target="_blank" rel="noopener">豆包</a>
+          </div>
+        </div>
+        <div class="fm-msg error" id="pwMsg1"></div>
+      </div>
+
+      <div class="fm-card">
+        <div class="fm-section-label">贴回 AI 结果 → 机器校验 → 落盘</div>
+        <textarea class="fm-textarea" id="pwResult" rows="12" placeholder="粘贴在线模型产出的结果"></textarea>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="fm-btn" id="pwCheck" type="button">贴回校验</button>
+          <button class="fm-btn primary" id="pwSave" type="button">落盘</button>
+        </div>
+        <div class="fm-msg error" id="pwMsg2"></div>
+        <div class="fm-msg success" id="pwMsg2ok"></div>
+        <div class="pw-issues" id="pwIssues"></div>
+      </div>
+
+      <div class="fm-card">
+        <div class="fm-section-label">留痕（每次落盘自动存档）</div>
+        <div style="margin-bottom:10px"><button class="fm-btn sm" id="pwHistBtn" type="button">查看留痕</button></div>
+        <div class="pw-hist" id="pwHist"></div>
+        <textarea class="fm-textarea" id="pwHistView" rows="8" readonly style="display:none;font-family:var(--font-mono);font-size:12px;margin-top:10px"></textarea>
+        <div class="fm-msg error" id="pwMsg3"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  var TASKS = [], cur = null;
+  var GROUPS = ['选题', '文案打磨', 'PPT总结层', '发布', '运营'];
+  var LVCLASS = { 'P0': 'p0', 'P1': 'p1', 'P2': 'p2', '已上线': 'ok' };
+
+  function $(id) { return document.getElementById(id); }
+  function showMsg(id, text) { var el = $(id); el.textContent = text; el.classList.add('show'); }
+  function hideMsg(id) { $(id).classList.remove('show'); }
+  function show(el) { if (el) el.style.display = ''; }
+  function hide(el) { if (el) el.style.display = 'none'; }
+
+  function step(done, active) {
+    ['si1', 'si2', 'si3'].forEach(function (id, i) {
+      var el = $(id);
+      el.classList.toggle('done', i < done);
+      el.classList.toggle('active', i === done && !!active);
+    });
+  }
+
+  fetch('/api/prompt/tasks').then(function (r) { return r.json(); }).then(function (d) {
+    TASKS = d.tasks || [];
+    renderList();
+    var first = TASKS.filter(function (t) { return t.output !== 'external'; })[0];
+    if (first) selectTask(first.id);
+  }).catch(function (e) { showMsg('pwMsg1', '任务清单加载失败：' + e.message); });
+
+  function renderList() {
+    var box = $('pwTaskList');
+    box.innerHTML = '';
+    GROUPS.forEach(function (g) {
+      var items = TASKS.filter(function (t) { return t.group === g; });
+      if (!items.length) return;
+      var h = document.createElement('div');
+      h.className = 'pw-group';
+      h.textContent = g;
+      box.appendChild(h);
+      items.forEach(function (t) {
+        if (t.output === 'external') {
+          var a = document.createElement('a');
+          a.className = 'pw-task';
+          a.href = '/draft';
+          a.innerHTML = '<span class="pw-task-name">' + t.id + ' ' + t.name + '</span><span class="pw-lv ok">已上线</span>';
+          box.appendChild(a);
+          return;
+        }
+        var b = document.createElement('button');
+        b.className = 'pw-task';
+        b.type = 'button';
+        b.dataset.id = t.id;
+        b.innerHTML = '<span class="pw-task-name">' + t.id + ' ' + t.name + '</span><span class="pw-lv ' + (LVCLASS[t.level] || 'p2') + '">' + t.level + '</span>';
+        b.addEventListener('click', function () { selectTask(t.id); });
+        box.appendChild(b);
+      });
+    });
+  }
+
+  function selectTask(id) {
+    cur = TASKS.filter(function (t) { return t.id === id; })[0];
+    if (!cur) return;
+    document.querySelectorAll('.pw-task').forEach(function (el) {
+      if (el.dataset && el.dataset.id) el.classList.toggle('active', el.dataset.id === id);
+    });
+    $('pwTaskTitle').textContent = cur.id + ' ' + cur.name;
+    $('pwTaskDesc').textContent = cur.desc + (cur.savePath ? '（落盘：projects/<项目>/' + cur.savePath + '）' : '');
+    var box = $('pwInputs');
+    box.innerHTML = '';
+    (cur.inputs || []).forEach(function (inp) {
+      var lab = document.createElement('div');
+      lab.className = 'pw-input-label';
+      lab.textContent = inp.label + (inp.required ? '' : '（可空）');
+      var ta = document.createElement('textarea');
+      ta.className = 'fm-textarea';
+      ta.dataset.key = inp.key;
+      ta.rows = inp.big ? 7 : 2;
+      ta.placeholder = inp.placeholder;
+      box.appendChild(lab);
+      box.appendChild(ta);
+    });
+    hide($('pwPromptWrap'));
+    hideMsg('pwMsg1'); hideMsg('pwMsg2'); hideMsg('pwMsg2ok'); hideMsg('pwMsg3');
+    $('pwIssues').innerHTML = '';
+    $('pwResult').value = '';
+    $('pwHist').innerHTML = '';
+    hide($('pwHistView'));
+    if (cur.output === 'batch') { show($('pwVaultWrap')); loadVault(); }
+    else { hide($('pwVaultWrap')); }
+    if (cur.output === 'project') { show($('pwProjectWrap')); loadProjects(); }
+    else { hide($('pwProjectWrap')); }
+    step(0, true);
+  }
+
+  function collectInputs() {
+    var inputs = {};
+    if (cur.output === 'batch') {
+      inputs.files = Array.prototype.map.call(
+        document.querySelectorAll('#pwVault input[type=checkbox]:checked'),
+        function (c) { return c.dataset.name; });
+      return inputs;
+    }
+    document.querySelectorAll('#pwInputs textarea').forEach(function (ta) {
+      inputs[ta.dataset.key] = ta.value;
+    });
+    return inputs;
+  }
+
+  // ----- A2 素材库 -----
+  function loadVault() {
+    $('pwVault').innerHTML = '';
+    $('pwVaultNote').textContent = '';
+    fetch('/api/prompt/vault').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.exists) {
+        $('pwVaultNote').textContent = '素材库目录不可用：' + d.dir;
+        return;
+      }
+      (d.files || []).forEach(function (f) {
+        var lab = document.createElement('label');
+        var c = document.createElement('input');
+        c.type = 'checkbox';
+        c.dataset.name = f.name;
+        var sp = document.createElement('span');
+        sp.textContent = f.name + '（' + Math.max(1, Math.round(f.size / 100) / 10) + ' KB）';
+        lab.appendChild(c);
+        lab.appendChild(sp);
+        $('pwVault').appendChild(lab);
+      });
+    }).catch(function (e) { $('pwVaultNote').textContent = '素材库读取失败：' + e.message; });
+  }
+  $('pwVaultAll').addEventListener('click', function () {
+    document.querySelectorAll('#pwVault input[type=checkbox]').forEach(function (c) { c.checked = true; });
+  });
+  $('pwVaultNone').addEventListener('click', function () {
+    document.querySelectorAll('#pwVault input[type=checkbox]').forEach(function (c) { c.checked = false; });
+  });
+
+  // ----- 项目下拉 -----
+  function loadProjects() {
+    var sel = $('pwProject');
+    sel.innerHTML = '<option value="">仅留痕，不写入项目</option>';
+    fetch('/api/projects').then(function (r) { return r.json(); }).then(function (d) {
+      (d.projects || []).forEach(function (p) {
+        var o = document.createElement('option');
+        o.value = p.name;
+        o.textContent = p.name;
+        sel.appendChild(o);
+      });
+    }).catch(function () { /* 列表失败不阻断 */ });
+  }
+
+  // ----- 四件套 ①：出 Prompt -----
+  $('pwBuild').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true;
+    hideMsg('pwMsg1'); hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
+    try {
+      var r = await fetch('/api/prompt/build', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: cur.id, inputs: collectInputs() })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error + '　' + (d.detail || ''));
+      $('pwPrompt').value = d.prompt;
+      show($('pwPromptWrap'));
+      $('pwPrompt').select();
+      step(0, false);
+      $('si2').classList.add('active');
+    } catch (e) { showMsg('pwMsg1', e.message); }
+    finally { btn.disabled = false; }
+  });
+
+  $('pwCopy').addEventListener('click', function () {
+    var box = $('pwPrompt');
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value);
+    } else {
+      document.execCommand('copy');
+    }
+    this.textContent = '已复制 ✓';
+    var b = this;
+    setTimeout(function () { b.textContent = '复制 Prompt'; }, 1500);
+  });
+
+  function showCheck(v) {
+    $('pwIssues').innerHTML = '';
+    hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
+    if (v.ok) {
+      showMsg('pwMsg2ok', '✅ 校验通过：' + (v.reason || ''));
+      $('si2').classList.add('done');
+      $('si3').classList.add('active');
+      return;
+    }
+    showMsg('pwMsg2', '🚫 ' + (v.reason || '校验不过'));
+    var issues = v.issues || [];
+    if (issues.length) {
+      var ul = document.createElement('ul');
+      issues.forEach(function (s) {
+        var li = document.createElement('li');
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      $('pwIssues').appendChild(ul);
+    }
+  }
+
+  // ----- 四件套 ③：贴回校验 -----
+  $('pwCheck').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true;
+    hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
+    $('pwIssues').innerHTML = '';
+    try {
+      var r = await fetch('/api/prompt/check', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: cur.id, text: $('pwResult').value, inputs: collectInputs() })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error + '　' + (d.detail || ''));
+      showCheck(d);
+    } catch (e) { showMsg('pwMsg2', e.message); }
+    finally { btn.disabled = false; }
+  });
+
+  // ----- 四件套 ③：落盘 -----
+  $('pwSave').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true;
+    hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
+    $('pwIssues').innerHTML = '';
+    try {
+      var project = cur.output === 'project' ? $('pwProject').value : '';
+      var r = await fetch('/api/prompt/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: cur.id, text: $('pwResult').value, inputs: collectInputs(), project: project })
+      });
+      var d = await r.json();
+      if (!r.ok) {
+        var issues = (d.detail || '').split('\n').filter(function (s) { return s; });
+        showCheck({ ok: false, reason: d.error, issues: issues });
+        throw new Error('');
+      }
+      if (cur.output === 'batch' && d.results) {
+        var lines = d.results.map(function (p) {
+          return (p.ok ? '✅ ' : '🚫 ') + '《' + p.title + '》 → ' + p.project + '（' + p.reason + '）';
+        });
+        showMsg('pwMsg2ok', '✅ 批量立项完成：\n' + lines.join('\n'));
+      } else if (d.saved) {
+        showMsg('pwMsg2ok', '✅ 已写入 ' + d.saved + (d.history ? '\n留痕：' + d.history : ''));
+      } else {
+        showMsg('pwMsg2ok', '✅ 校验过门，留痕已存：' + (d.history || 'content/prompts/') + (d.note ? '（' + d.note + '）' : ''));
+      }
+      $('si2').classList.add('done');
+      $('si3').classList.add('done');
+    } catch (e) { if (e.message) showMsg('pwMsg2', e.message); }
+    finally { btn.disabled = false; }
+  });
+
+  // ----- 四件套 ④：留痕 -----
+  $('pwHistBtn').addEventListener('click', async function () {
+    hideMsg('pwMsg3');
+    $('pwHist').innerHTML = '';
+    hide($('pwHistView'));
+    try {
+      var r = await fetch('/api/prompt/history/' + cur.slug);
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || '留痕读取失败');
+      var items = d.items || [];
+      if (!items.length) {
+        $('pwHist').innerHTML = '<div class="pw-hist-empty">还没有留痕——落盘一次就会出现在这里。</div>';
+        return;
+      }
+      items.forEach(function (it) {
+        var el = document.createElement('div');
+        el.className = 'pw-hist-item';
+        el.innerHTML = '<span>' + it.file + '</span><span>' + it.time.slice(0, 19).replace('T', ' ') + ' · ' + it.size + ' B</span>';
+        el.addEventListener('click', async function () {
+          var r2 = await fetch('/api/prompt/history/' + cur.slug + '/' + encodeURIComponent(it.file));
+          if (!r2.ok) { showMsg('pwMsg3', '留痕内容读取失败'); return; }
+          var view = $('pwHistView');
+          view.value = await r2.text();
+          show(view);
+        });
+        $('pwHist').appendChild(el);
+      });
+    } catch (e) { showMsg('pwMsg3', e.message); }
+  });
+})();
+</script>

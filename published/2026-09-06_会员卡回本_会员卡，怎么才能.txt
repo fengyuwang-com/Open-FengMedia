@@ -1,0 +1,7 @@
+title: 会员卡，怎么才能回本
+project: 2026-09-06_会员卡回本
+stage: ready_for_click
+bvid: 
+published_at: 
+video: videos/2026-09-06_会员卡回本_会员卡，怎么才能_final.mp4
+mirrored_at: 2026-09-06T06:30:11

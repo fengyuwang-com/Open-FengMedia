@@ -4,45 +4,69 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title || 'FengMedia' %></title>
-  <link rel="stylesheet" href="/css/style.css?v=2">
-  <script src="/vendor/mermaid.min.js"></script>
-  <script>mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{background:'#ffffff',primaryColor:'#e8f5e9',primaryBorderColor:'#2e7d32',secondaryColor:'#fff3e0',tertiaryColor:'#e3f2fd',primaryTextColor:'#1a1d23',secondaryTextColor:'#1a1d23',tertiaryTextColor:'#1a1d23',clusterBkg:'#f3f4f6',clusterBorder:'#9ca3af',lineColor:'#6b7280',textColor:'#1a1d23',nodeTextColor:'#1a1d23',fontSize:'15px',fontFamily:'system-ui,sans-serif'},flowchart:{htmlLabels:true,curve:'basis',padding:20}});</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=3">
+  <link rel="stylesheet" href="/css/ui.css?v=2">
+  <link rel="stylesheet" href="/css/prompt.css?v=1">
 </head>
-<body>
-  <div class="layout">
-    <nav class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <a href="/" class="sidebar-logo">FengMedia</a>
-        <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="切换侧栏">✕</button>
-      </div>
-      <ul class="sidebar-nav">
-        <li><a href="/" class="nav-item">🗺️ 作战地图</a></li>
-        <li><a href="/topics" class="nav-item">📝 选题库</a></li>
-        <li><a href="/checkin" class="nav-item">✅ 每日打卡</a></li>
-      </ul>
-      <div class="sidebar-foot">本地控制台 · 自主可控</div>
+<body class="fm-body">
+  <button class="fm-sb-toggle" id="fmSbToggle" aria-label="切换侧栏">☰</button>
+  <div class="fm-scrim" id="fmScrim"></div>
+  <aside class="fm-sidebar" id="fmSidebar">
+    <a href="/" class="fm-brand">Feng<em>Media</em></a>
+    <div class="fm-group-label">创作</div>
+    <nav class="fm-nav">
+      <a href="/draft" data-p="/draft">✍️ AI 文案闸门</a>
+      <a href="/prompt" data-p="/prompt">🧩 Prompt 工坊</a>
+      <a href="/projects" data-p="/projects">🚀 项目驾驶舱</a>
+      <a href="/pipeline" data-p="/pipeline">🎬 流水线</a>
     </nav>
-    <main class="main-content" id="mainContent">
-      <div class="topbar">
-        <button class="menu-toggle" type="button" id="menuToggle" aria-label="展开菜单">☰</button>
-        <span class="topbar-title"><%= title || 'FengMedia' %></span>
-      </div>
-      <%- body %>
-    </main>
+    <div class="fm-group-label">发布</div>
+    <nav class="fm-nav">
+      <a href="/publish" data-p="/publish">📤 发布台</a>
+      <a href="/calendar" data-p="/calendar">📅 内容日历</a>
+    </nav>
+    <div class="fm-group-label">库房</div>
+    <nav class="fm-nav">
+      <a href="/topics" data-p="/topics">📝 选题库</a>
+      <a href="/videos" data-p="/videos">📹 视频产出</a>
+      <a href="/" data-p="/">🗺️ 作战地图</a>
+      <a href="/checkin" data-p="/checkin">✅ 打卡</a>
+    </nav>
+    <nav class="fm-nav">
+      <a href="/harness" data-p="/harness">🧠 Harness</a>
+    </nav>
+    <div class="fm-sb-foot">丰林本地控制台<br>仅 127.0.0.1</div>
+  </aside>
+  <main class="fm-main">
+    <%- body %>
+  </main>
+  <div class="fm-lightbox" id="fmLightbox" onclick="this.classList.remove('show')">
+    <img id="fmLightboxImg" alt="">
   </div>
-
   <script>
-    (function() {
-      var sidebar = document.getElementById('sidebar');
-      var toggle = document.getElementById('menuToggle');
-      var closeBtn = document.getElementById('sidebarToggle');
-      var main = document.getElementById('mainContent');
-      function openSidebar() { sidebar.classList.add('open'); if (toggle) toggle.style.display = 'none'; if (main) main.classList.add('sidebar-open'); }
-      function closeSidebar() { sidebar.classList.remove('open'); if (toggle) toggle.style.display = ''; if (main) main.classList.remove('sidebar-open'); }
-      if (toggle) toggle.addEventListener('click', openSidebar);
-      if (closeBtn) closeSidebar();
-      if (window.innerWidth > 768) openSidebar();
+    (function () {
+      var path = location.pathname;
+      document.querySelectorAll('.fm-nav a').forEach(function (a) {
+        var p = a.getAttribute('data-p');
+        if (p === '/' ? path === '/' : path.indexOf(p) === 0) a.classList.add('active');
+      });
+      var sb = document.getElementById('fmSidebar'),
+          scrim = document.getElementById('fmScrim');
+      document.getElementById('fmSbToggle').addEventListener('click', function () {
+        sb.classList.toggle('open'); scrim.classList.toggle('show');
+      });
+      scrim.addEventListener('click', function () {
+        sb.classList.remove('open'); scrim.classList.remove('show');
+      });
     })();
+    function fmLightbox(src) {
+      var box = document.getElementById('fmLightbox');
+      document.getElementById('fmLightboxImg').src = src;
+      box.classList.add('show');
+    }
   </script>
 </body>
 </html>

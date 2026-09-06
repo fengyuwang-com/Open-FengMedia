@@ -1,0 +1,7 @@
+title: 吃亏是福，不是鸡汤是博弈论
+project: 2026-09-06_吃亏是福
+stage: ready_for_click
+bvid: 
+published_at: 
+video: videos/2026-09-06_吃亏是福_吃亏是福，不是鸡_final.mp4
+mirrored_at: 2026-09-07T01:38:27

@@ -141,6 +141,155 @@ export class FileStore {
     return d.toISOString().slice(0, 10);
   }
 
+  // --- 流水线状态（A线 + B线）---
+
+  getPipelineStatus(): { line: string; stages: { name: string; script: string; status: string; note: string }[] }[] {
+    const pipelineDir = path.join(this.baseDir, 'pipeline');
+    const outputDir = path.join(pipelineDir, 'output');
+
+    // 检查各脚本是否存在
+    const check = (script: string): { exists: boolean; size: number } => {
+      const p = path.join(pipelineDir, script);
+      try { const s = fs.statSync(p); return { exists: true, size: s.size }; } catch { return { exists: false, size: 0 }; }
+    };
+
+    // 统计产出
+    let videoCount = 0;
+    let totalSize = 0;
+    try {
+      for (const d of fs.readdirSync(outputDir)) {
+        const mp4 = path.join(outputDir, d, 'final.mp4');
+        if (fs.existsSync(mp4)) { videoCount++; totalSize += fs.statSync(mp4).size; }
+      }
+    } catch {}
+
+    // 检查依赖
+    const depCheck = (pkg: string): string => {
+      try { require.resolve(pkg); return '✅'; } catch { return '❌'; }
+    };
+
+    const aLine = {
+      line: 'A线 · AI自动出片',
+      stages: [
+        { name: '选题爬取', script: 'step0_crawl.py', status: check('step0_crawl.py').exists ? '✅' : '❌', note: 'MediaCrawler → topics.json' },
+        { name: '脚本生成', script: 'step1_script.py', status: check('step1_script.py').exists ? '✅' : '❌', note: 'LLM 生成 800-1500 字口播稿' },
+        { name: '配图生成', script: 'step1b_images.py', status: check('step1b_images.py').exists ? '✅' : '❌', note: 'Pillow 6 种信息卡' },
+        { name: '语音合成', script: 'step2_tts.py', status: check('step2_tts.py').exists ? '✅' : '❌', note: 'Edge-TTS 晓晓语音' },
+        { name: '成片渲染', script: 'step3_render.py', status: check('step3_render.py').exists ? '✅' : '❌', note: 'ffmpeg 图片+标题+字幕' },
+        { name: '发布登记', script: 'step4_queue.py', status: check('step4_queue.py').exists ? '✅' : '❌', note: '封面+upload_data' },
+      ],
+    };
+
+    const bLine = {
+      line: 'B线 · 人主AI辅',
+      stages: [
+        { name: '语音转文字', script: 'stepB1_transcribe.py', status: check('stepB1_transcribe.py').exists ? '✅' : '❌', note: 'faster-whisper large-v3' },
+        { name: '高光剪辑', script: 'stepB2_clip.py', status: check('stepB2_clip.py').exists ? '✅' : '❌', note: '关键词打分+滑窗+字幕' },
+        { name: '虚拟形象', script: 'step2c_avatar.py', status: check('step2c_avatar.py').exists ? '⏳' : '❌', note: 'three-vrm 口型驱动（待VRoid）' },
+      ],
+    };
+
+    return [aLine, bLine];
+  }
+
+  // --- 视频产出（扫描 pipeline/output/*/final.mp4）---
+
+  getVideos(): { id: string; title: string; duration: string; size: string; style: string; images: number; stage: string; hasCover: boolean }[] {
+    const outputDir = path.join(this.baseDir, 'pipeline', 'output');
+    const videos: ReturnType<FileStore['getVideos']> = [];
+    try {
+      for (const d of fs.readdirSync(outputDir).sort().reverse()) {
+        const dir = path.join(outputDir, d);
+        if (!fs.statSync(dir).isDirectory()) continue;
+        const metaF = path.join(dir, 'meta.json');
+        if (!fs.existsSync(metaF)) continue;
+        try {
+          const meta = JSON.parse(fs.readFileSync(metaF, 'utf-8'));
+          if (!meta.video) continue;
+          const mp4 = path.join(dir, 'final.mp4');
+          if (!fs.existsSync(mp4)) continue;
+          const size = fs.statSync(mp4).size;
+          const hasCover = fs.existsSync(path.join(dir, 'cover.jpg'));
+          videos.push({
+            id: meta.id || d,
+            title: meta.title || d,
+            duration: meta.duration_s ? `${Math.floor(meta.duration_s / 60)}:${String(Math.round(meta.duration_s % 60)).padStart(2, '0')}` : '?',
+            size: `${(size / 1024 / 1024).toFixed(1)} MB`,
+            style: meta.style || '?',
+            images: meta.images_count || 0,
+            stage: meta.stage || '?',
+            hasCover,
+          });
+        } catch {}
+      }
+    } catch {}
+    return videos;
+  }
+
+  // --- 内容日历（合并所有 video 信息 + 时间线）---
+
+  getCalendar(): { items: any[]; stats: { published: number; queued: number; rendered: number; total: number; daysSpan: number } } {
+    const videos = this.getVideos();
+    const published = videos.filter(v => v.stage === 'published');
+    const queued = videos.filter(v => v.stage === 'queued');
+    const rendered = videos.filter(v => v.stage === 'rendered');
+    let daysSpan = 0;
+    if (published.length >= 2) {
+      const dates = published.map(v => v.id.replace(/^t/, '')).sort();
+      // 简化：用 id 后缀估算
+      daysSpan = published.length; // fallback
+    }
+    return {
+      items: videos.map(v => ({
+        id: v.id,
+        title: v.title,
+        stage: v.stage,
+        duration: v.duration,
+        images: v.images,
+        generatedAt: v.id.startsWith('t') ? '—' : '—',
+        publishedAt: v.stage === 'published' ? '✅' : '—',
+      })),
+      stats: {
+        published: published.length,
+        queued: queued.length,
+        rendered: rendered.length,
+        total: videos.length,
+        daysSpan,
+      },
+    };
+  }
+
+  // --- 傻瓜文件夹（根目录 videos/images/scripts/audio/published，只读镜像）---
+
+  getSillyFolders(): { tid: string; title: string; video: string; hasScript: boolean; hasAudio: boolean; images: number; published: boolean }[] {
+    const out: ReturnType<FileStore['getSillyFolders']> = [];
+    const videosDir = path.join(this.baseDir, 'videos');
+    try {
+      const files = fs.readdirSync(videosDir).filter(f => f.endsWith('.mp4')).sort().reverse();
+      for (const f of files) {
+        const m = f.match(/^(t[^_]+)_(.+)_final\.mp4$/);
+        const tid = m ? m[1] : f.replace(/\.mp4$/, '');
+        const title = m ? m[2] : tid;
+        const has = (dir: string, pred: (x: string) => boolean): boolean => {
+          try { return fs.readdirSync(path.join(this.baseDir, dir)).some(pred); } catch { return false; }
+        };
+        let images = 0;
+        try {
+          images = fs.readdirSync(path.join(this.baseDir, 'images'))
+            .filter(x => x.startsWith(`${tid}_`) && x.endsWith('.jpg')).length;
+        } catch {}
+        out.push({
+          tid, title, video: f,
+          hasScript: has('scripts', x => x.startsWith(`${tid}_`) && x.endsWith('.md')),
+          hasAudio: has('audio', x => x.startsWith(`${tid}_`) && x.endsWith('.mp3')),
+          images,
+          published: has('published', x => x.startsWith(`${tid}_`) && x.endsWith('.txt')),
+        });
+      }
+    } catch {}
+    return out;
+  }
+
   // --- 私有读取工具 ---
 
   private _readJson<T>(filePath: string): T | null {

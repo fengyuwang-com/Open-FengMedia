@@ -5,9 +5,9 @@
 ## 日流程（30分钟）
 
 ```
-[5分钟] 选题 → MediaCrawler / Search-King 跑热点
-[15分钟] 录制 → 对着脚本大纲录
-[10分钟] 分发 → social-auto-upload 一键发
+[5分钟] 选题 → 先翻 Obsidian vault 自媒体话题成稿（53篇）/ MediaCrawler / Search-King 跑热点
+[15分钟] 录制 → 对着脚本大纲录（论证层不玩梗，翻译层玩梗；硬核claim后跟低认知类比）
+[10分钟] 分发 → AUTO_PUBLISH=1 全自动发（fengmedia-publish skill）
 ```
 
 ## 周流程
@@ -31,15 +31,20 @@
       准备下周话题
 ```
 
-## 内容生产流水线
+## 内容生产流水线（A线）
 
 ```
-选题 → 大纲（3-5个点） → 录制 → 
-  → 剪映粗剪 → 
-    → B站（完整版）
-    → 小红书/抖音（切片版）
-    → social-auto-upload 分发
+Obsidian vault 选题/大纲（思想源头，283篇）
+  → step0 热点爬取 → content/topics.json
+  → step1 脚本（论证层有出处，翻译层玩梗）
+  → step1b 配图 → step2 TTS → step3/3b 成片
+  → step8_flatten 镜像到傻瓜文件夹（videos/images/scripts/audio/）
+  → step4 queue登记
+  → AUTO_PUBLISH=1 全自动发 B站（以「稿件投递成功」为完成信号）
+  → published/ + step6 数据回流复盘
 ```
+
+> 演示只开根目录 5 个英文文件夹，不用解释 tid 和 step（见 `06-编程/06-傻瓜文件夹规范.md`）。
 
 ## 质量检查清单
 

@@ -1,0 +1,74 @@
+<div class="fm-wrap">
+  <h1 class="fm-page-title">发布台</h1>
+  <p class="fm-page-sub">已完成打包（有 upload/）的项目排队区 · 本版只展示不执行发布（发布总开关纪律）</p>
+  <div class="fm-msg error" id="errBox"></div>
+  <div class="fm-empty" id="loading">正在加载待发布项目…</div>
+  <div id="list"></div>
+</div>
+<script>
+(function () {
+  var errBox = document.getElementById('errBox');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function showError(m) { errBox.textContent = m; errBox.classList.add('show'); }
+  function fileUrl(name, rel) {
+    return '/api/projects/' + encodeURIComponent(name) + '/file/' + rel.split('/').map(encodeURIComponent).join('/');
+  }
+
+  fetch('/api/projects').then(function (r) {
+    if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
+      throw new Error((j.error || 'HTTP ' + r.status) + ' ' + (j.detail || ''));
+    });
+    return r.json();
+  }).then(function (data) {
+    document.getElementById('loading').style.display = 'none';
+    var list = (data.projects || []).filter(function (p) { return p.has && p.has['upload']; });
+    var el = document.getElementById('list');
+    if (!list.length) {
+      el.innerHTML = '<div class="fm-card"><div class="fm-empty">暂无待发布项目 —— 先去项目详情页勾选 package 阶段跑一次管线</div></div>';
+      return;
+    }
+    list.forEach(function (p, i) {
+      var enc = encodeURIComponent(p.name);
+      var item = document.createElement('div');
+      item.className = 'fm-card';
+      item.style.animationDelay = (i * 0.06) + 's';
+      item.innerHTML =
+        '<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">' +
+        '<div style="flex:0 0 280px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--stone-100)">' +
+        '<img src="/api/projects/' + enc + '/thumb" style="width:100%;height:100%;object-fit:cover;display:block" alt="" ' +
+        'onerror="this.style.display=\'none\'">' +
+        '</div>' +
+        '<div style="flex:1;min-width:280px">' +
+        '<div style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px"><a href="/projects/' + enc + '" style="color:var(--ink);text-decoration:none">' + esc(p.name) + '</a></div>' +
+        '<div id="desc_' + i + '" style="font-family:var(--font-serif);color:var(--stone-600);font-size:14px;line-height:1.7;margin-bottom:14px">读取简介…</div>' +
+        '<div class="fm-section-label">登记发布（点头 = 同意上传，本版不在网页里执行）</div>' +
+        '<div class="fm-cmd"><span>python pipeline/step4_queue.py --project ' + esc(p.name) + '</span>' +
+        '<button data-copy="python pipeline/step4_queue.py --project ' + esc(p.name) + '">复制</button></div>' +
+        '</div></div>';
+      el.appendChild(item);
+
+      fetch('/api/projects/' + enc).then(function (r) { return r.json(); }).then(function (d) {
+        if (((d.files.upload) || []).indexOf('upload/upload_data.json') >= 0) {
+          fetch(fileUrl(p.name, 'upload/upload_data.json')).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+            if (!j) return;
+            if (j.title) item.querySelector('a[href="/projects/' + enc + '"]').textContent = j.title;
+            if (j.desc) document.getElementById('desc_' + i).textContent = String(j.desc).slice(0, 120);
+          }).catch(function () {});
+        }
+      }).catch(function () {});
+    });
+
+    el.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-copy]');
+      if (!btn) return;
+      navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(function () {
+        btn.textContent = '已复制 ✓';
+        setTimeout(function () { btn.textContent = '复制'; }, 2000);
+      });
+    });
+  }).catch(function (e) {
+    document.getElementById('loading').style.display = 'none';
+    showError('加载失败：' + e.message);
+  });
+})();
+</script>

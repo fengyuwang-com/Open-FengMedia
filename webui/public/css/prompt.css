@@ -1,0 +1,152 @@
+/* ============================================================
+   Prompt 工坊页 —— 复用 ui.css 设计系统（变量/卡片/按钮/消息）
+   ============================================================ */
+
+.pw-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .pw-layout { grid-template-columns: 1fr; }
+}
+
+/* 左栏任务列表 */
+.pw-side {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+.pw-group {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--muted);
+  margin: 14px 2px 6px;
+}
+.pw-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--stone-600);
+  text-decoration: none;
+  transition: all .2s var(--ease);
+}
+.pw-task:hover { background: var(--stone-100); color: var(--ink); }
+.pw-task.active {
+  background: var(--orange-light);
+  color: var(--orange-dark);
+  border-color: rgba(217, 119, 87, .25);
+}
+.pw-task-name { flex: 1; }
+.pw-lv {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: .05em;
+}
+.pw-lv.p0 { background: var(--orange); color: #fff; }
+.pw-lv.p1 { background: var(--stone-300); color: #fff; }
+.pw-lv.p2 { background: var(--stone-100); color: var(--stone-500); }
+.pw-lv.ok { background: rgba(120, 140, 93, .15); color: var(--green); }
+
+/* 主区 */
+.pw-desc {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--stone-500);
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+}
+.pw-input-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--stone-600);
+  margin: 10px 0 6px;
+}
+.pw-jump-label { font-size: 12px; color: var(--muted); }
+
+/* A2 素材库文件列表 */
+.pw-vault-tools { display: flex; gap: 8px; margin: 8px 0; align-items: center; }
+.pw-vault {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--subtle);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pw-vault label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--stone-600);
+  cursor: pointer;
+}
+.pw-vault label:hover { background: var(--stone-100); }
+
+/* 校验 issues 逐条列出 */
+.pw-issues ul { margin: 0; padding: 0; }
+.pw-issues li {
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--rose);
+  padding: 2px 0 2px 14px;
+  position: relative;
+}
+.pw-issues li::before { content: '×'; position: absolute; left: 0; font-weight: 700; }
+
+/* 留痕列表 */
+.pw-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.pw-hist-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--subtle);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--stone-600);
+  font-family: var(--font-mono);
+  transition: all .2s var(--ease);
+}
+.pw-hist-item:hover { border-color: var(--orange); color: var(--ink); }
+.pw-hist-empty {
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  padding: 10px 0;
+}

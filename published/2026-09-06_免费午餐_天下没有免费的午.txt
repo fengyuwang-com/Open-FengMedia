@@ -1,0 +1,7 @@
+title: 天下没有免费的午餐
+project: 2026-09-06_免费午餐
+stage: ready_for_click
+bvid: 
+published_at: 
+video: videos/2026-09-06_免费午餐_天下没有免费的午_final.mp4
+mirrored_at: 2026-09-06T06:36:47

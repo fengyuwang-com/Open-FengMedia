@@ -1,0 +1,37 @@
+/* ============================================================
+   fengmedia-ppt · video-type-scale.css
+   视频专用字号阶梯 — 引入到 deck 模板 <style> 末尾
+   依据: 2026-09-06 用户定档"小字要接近标题"
+   1920×1080 基准: 1vw=19.2px
+   ============================================================ */
+
+/* meta / 标签 / 底栏 / 点缀 — 原版 14-19px 系 → 30px+ */
+.t-meta,.t-cat,.t-helper,.chrome-min,.kicker,.tag,.meta,.meta-row,
+.img-cap,.swiss-img-caption,.callout .cite,.callout .callout-src,
+.stat-card .stat-label,.step-nb,.bar-row .bar-label,.duo-compare .col-tag{
+  font-size:max(40px,2.2vw)!important;
+}
+
+/* 正文 / desc / 卡片说明 — 原版 16-26px 系 → 38px+ */
+.t-body-sm,.t-body,.t-body-emp,.sub-card .desc,.layer-desc,
+.stack-block .layer-desc,.kpi-cell .note,.stat-card .stat-note,
+.tl-node .desc,.bar-tower .sub,.step-desc,.duo-compare .col-desc,
+.swiss-img-caption strong{
+  font-size:max(48px,2.8vw)!important;
+}
+
+/* lead / 页内大段 → 44px+ */
+.lead{font-size:max(54px,3vw)!important}
+
+/* 内联样式兜底: 命中历史 max() 写法的一律抬到新阶梯 */
+body [style*="max(19px"],body [style*="max(20px"],body [style*="max(21px"],
+body [style*="max(22px"],body [style*="max(23px"],body [style*="max(24px"],
+body [style*="max(26px"],body [style*=".9vw"],body [style*=".94vw"],
+body [style*="1.05vw"],body [style*="max(18px"],body [style*="1.1vw"],
+body [style*="1.15vw"],body [style*="1.2vw"]{font-size:max(40px,2.3vw)!important}
+body [style*="max(30px"],body [style*="max(32px"],body [style*="max(34px"],
+body [style*="max(36px"],body [style*="max(38px"]{font-size:max(44px,2.6vw)!important}
+body [style*="1.35vw"],body [style*="1.5vw"],body [style*="1.8vw"]{font-size:max(52px,3vw)!important}
+
+/* letter-spacing 收一点, 大字号下原 .16-.24em 太散 */
+.t-meta,.t-cat,.chrome-min{letter-spacing:.1em!important}

@@ -1,0 +1,76 @@
+<section class="page-header">
+  <h1>📅 内容日历</h1>
+  <p class="muted">已发布 + 待发布队列，一屏掌握节奏</p>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px">
+  <div class="stat-tile">
+    <div class="stat-value" style="color:var(--green)"><%= stats.published %></div>
+    <div class="stat-label">已发布</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-value" style="color:var(--yellow)"><%= stats.queued %></div>
+    <div class="stat-label">待发布</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-value" style="color:var(--primary)"><%= stats.rendered %></div>
+    <div class="stat-label">已成片</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-value"><%= stats.total %></div>
+    <div class="stat-label">总视频</div>
+  </div>
+</div>
+
+<% if (items.length === 0) { %>
+<div class="card" style="text-align:center;padding:3rem">
+  <p style="font-size:1.2rem;color:var(--text-muted)">📅 还没有内容</p>
+  <p style="margin-top:0.5rem;color:var(--text-muted)">运行 <code>python pipeline/run_all.py</code> 开始</p>
+</div>
+<% } else { %>
+
+<div class="card">
+<table class="table" style="width:100%">
+  <thead>
+    <tr>
+      <th style="width:100px">ID</th>
+      <th>标题</th>
+      <th style="width:90px">阶段</th>
+      <th style="width:70px">时长</th>
+      <th style="width:70px">图片</th>
+      <th style="width:100px">生成时间</th>
+      <th style="width:100px">发布时间</th>
+    </tr>
+  </thead>
+  <tbody>
+  <% for (const item of items) { %>
+    <tr>
+      <td><code style="font-size:0.8rem;background:#f3f4f6;padding:2px 6px;border-radius:4px"><%= item.id %></code></td>
+      <td style="max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= item.title %></td>
+      <td>
+        <span class="badge badge-<%= item.stage === 'published' ? 'green' : item.stage === 'queued' ? 'yellow' : 'gray' %>">
+          <%= item.stage %>
+        </span>
+      </td>
+      <td><%= item.duration %></td>
+      <td><%= item.images > 0 ? '🖼️ ' + item.images : '—' %></td>
+      <td class="text-muted" style="font-size:0.85rem"><%= item.generatedAt %></td>
+      <td class="text-muted" style="font-size:0.85rem"><%= item.publishedAt %></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+
+<div class="card" style="margin-top:1rem">
+  <h2 style="font-size:1rem;margin-bottom:0.5rem">📊 发布节奏</h2>
+  <p class="muted" style="font-size:0.85rem">
+    <% if (stats.published > 0 && stats.daysSpan > 0) { %>
+      平均每 <%= (stats.daysSpan / stats.published).toFixed(1) %> 天一条 ·
+      最近 <%= Math.min(stats.published, 7) %> 条已发
+    <% } else { %>
+      发布首条后开始计算节奏
+    <% } %>
+  </p>
+</div>
+<% } %>

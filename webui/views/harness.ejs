@@ -1,0 +1,129 @@
+<section class="page-header">
+  <h1>🧠 丰林 AI Harness</h1>
+  <p class="muted">A线在场外延展已授权观点；B线把丰林现场表达加工为跨平台发布包。</p>
+</section>
+
+<div class="harness-hero card">
+  <div>
+    <span class="eyebrow">发布总开关</span>
+    <h2 id="publishModeTitle"><%= control.auto_publish ? '已开启：到点自动发布' : '已关闭：只差丰林点击发表' %></h2>
+    <p id="publishModeCopy" class="muted"><%= control.auto_publish ? '排程到点后，本机执行器会调用已登录的发布器。' : '内容、封面、标签和投稿页都会准备好，但发布器不会替你点击最后的发表按钮。' %></p>
+  </div>
+  <label class="switch-row">
+    <input id="autoPublishToggle" type="checkbox" <%= control.auto_publish ? 'checked' : '' %>>
+    <span class="switch-track"><i></i></span>
+    <strong id="autoPublishText"><%= control.auto_publish ? '自动发布：开启' : '自动发布：关闭' %></strong>
+  </label>
+</div>
+
+<div class="harness-grid">
+  <section class="card">
+    <div class="card-kicker">A 线 / 事件 → 观点包</div>
+    <h2>让数字分身先找“丰林以前说过什么”</h2>
+    <p class="muted">没有命中已授权思想资产，任务会停在“需要丰林补充观点”，不会生成或发布冒名立场。</p>
+    <form id="draftForm" class="harness-form">
+      <label>事件或选题<textarea id="eventInput" required placeholder="例如：微软宣布……，丰林过去对微软、AI、商业模式有什么可延展的判断？"></textarea></label>
+      <label>计划发布时间（可留空）<input id="scheduleInput" type="datetime-local"></label>
+      <button class="btn btn-primary" type="submit">生成有溯源的 A 线草稿</button>
+    </form>
+    <p id="draftFeedback" class="action-feedback" aria-live="polite"></p>
+  </section>
+
+  <section class="card harness-status-card">
+    <div class="card-kicker">本机状态</div>
+    <div class="status-row"><span>模型私密配置</span><b class="<%= modelConfigured ? 'ok' : 'warn' %>"><%= modelConfigured ? '已检测到' : '待配置' %></b></div>
+    <div class="status-row"><span>排程执行器</span><b>运行 <code>start-harness.bat</code></b></div>
+    <div class="status-row"><span>本机访问</span><b>127.0.0.1:23457</b></div>
+    <div class="status-row"><span>待处理任务</span><b id="pendingCount"><%= pendingCount %></b></div>
+    <div class="status-row"><span>需丰林补充</span><b id="needsInputCount"><%= needsInputCount %></b></div>
+    <% if (!modelConfigured) { %>
+      <div class="harness-notice">先复制 <code>config/harness.example.json</code> 为 <code>config/harness.local.json</code>，再在本机设置 <code>FENGLIN_LLM_API_KEY</code>。密钥不会显示在这里。</div>
+    <% } %>
+  </section>
+</div>
+
+<section class="card">
+  <div class="queue-head">
+    <div><div class="card-kicker">A/B 任务队列</div><h2>每条内容都能回答：它为什么代表丰林？</h2></div>
+    <button class="btn" type="button" id="refreshJobs">刷新状态</button>
+  </div>
+  <div class="data-table-wrap">
+    <table class="table harness-table">
+      <thead><tr><th>任务</th><th>触发事件</th><th>状态</th><th>证据</th><th>排程</th><th>动作</th></tr></thead>
+      <tbody id="jobsBody">
+      <% if (!jobs.length) { %>
+        <tr><td colspan="6" class="text-muted">暂无任务。输入一个事件，让 A 线先在已授权材料中寻找丰林的既有判断。</td></tr>
+      <% } %>
+      <% for (const job of jobs) { %>
+        <tr data-job-id="<%= job.id %>">
+          <td><strong><%= job.id %></strong><br><span class="text-muted"><%= job.line %>线</span></td>
+          <td><%= job.title || job.event %></td>
+          <td><span class="badge badge-<%= job.status === 'failed' ? 'red' : job.status === 'needs_fenglin_input' ? 'yellow' : job.status === 'published' ? 'green' : 'primary' %>"><%= job.status %></span><% if (job.reason || job.last_error) { %><br><small class="text-muted"><%= job.reason || job.last_error %></small><% } %></td>
+          <td><%= job.evidence_count ?? '—' %> 条资产</td>
+          <td><%= job.scheduled_at || '立即/未设' %></td>
+          <td class="job-actions">
+            <% if (job.status === 'drafted') { %><button class="btn btn-primary" data-action="process" data-id="<%= job.id %>">加工成片</button><% } %>
+            <% if (['ready_for_click', 'scheduled'].includes(job.status)) { %><button class="btn" data-action="release" data-id="<%= job.id %>"><%= control.auto_publish ? '执行发布' : '打开发布页' %></button><% } %>
+          </td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card harness-contract">
+  <div class="card-kicker">执行契约</div>
+  <div class="contract-grid">
+    <div><strong>A 线</strong><span>事件 + 已授权思想资产 → 观点溯源 → 16:9 B站成片 → 抖音/英文内容发布包</span></div>
+    <div><strong>B 线</strong><span>丰林原始文字/音视频 → 转写/提炼/包装 → 多平台分发与复盘</span></div>
+    <div><strong>硬阻断</strong><span>未命中观点资产、私人资料、密钥或第三方私密信息，均不得进入公开链路</span></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('autoPublishToggle');
+    var toggleText = document.getElementById('autoPublishText');
+    var title = document.getElementById('publishModeTitle');
+    var copy = document.getElementById('publishModeCopy');
+    var feedback = document.getElementById('draftFeedback');
+    function notify(message, tone) { feedback.textContent = message; feedback.className = 'action-feedback ' + (tone || ''); }
+    async function request(url, options) {
+      var response = await fetch(url, options || {});
+      var payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || '请求失败');
+      return payload;
+    }
+    async function refresh() { window.location.reload(); }
+    toggle.addEventListener('change', async function () {
+      var enabled = toggle.checked;
+      if (enabled && !window.confirm('开启后，已排程任务到点会由本机执行器自动发布。确认开启？')) { toggle.checked = false; return; }
+      try {
+        await request('/api/harness/control', { method: 'PATCH', headers: {'Content-Type':'application/json'}, body: JSON.stringify({auto_publish: enabled}) });
+        title.textContent = enabled ? '已开启：到点自动发布' : '已关闭：只差丰林点击发表';
+        copy.textContent = enabled ? '排程到点后，本机执行器会调用已登录的发布器。' : '内容、封面、标签和投稿页都会准备好，但发布器不会替你点击最后的发表按钮。';
+        toggleText.textContent = enabled ? '自动发布：开启' : '自动发布：关闭';
+      } catch (error) { toggle.checked = !enabled; alert(error.message); }
+    });
+    document.getElementById('draftForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var button = event.target.querySelector('button[type="submit"]');
+      button.disabled = true; notify('正在检索已授权思想资产并生成草稿…');
+      try {
+        var result = await request('/api/harness/draft', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({event: document.getElementById('eventInput').value, schedule: document.getElementById('scheduleInput').value}) });
+        notify(result.result.status === 'needs_fenglin_input' ? '没有足够的既有观点证据，任务已进入“需要丰林补充”队列。' : '草稿已生成，正在刷新任务队列。', result.result.status === 'needs_fenglin_input' ? 'warn' : 'ok');
+        setTimeout(refresh, 900);
+      } catch (error) { notify(error.message, 'error'); button.disabled = false; }
+    });
+    document.getElementById('refreshJobs').addEventListener('click', refresh);
+    document.getElementById('jobsBody').addEventListener('click', async function (event) {
+      var button = event.target.closest('button[data-action]'); if (!button) return;
+      var action = button.dataset.action, id = button.dataset.id;
+      if (action === 'release' && !window.confirm('确认执行发布器？总开关开启时会自动发表；关闭时会打开投稿页并等待你点击发表。')) return;
+      button.disabled = true; button.textContent = action === 'process' ? '加工中…' : '启动中…';
+      try { await request('/api/harness/' + id + '/' + action, {method:'POST'}); refresh(); }
+      catch (error) { alert(error.message); button.disabled = false; button.textContent = action === 'process' ? '加工成片' : '打开发布页'; }
+    });
+  })();
+</script>

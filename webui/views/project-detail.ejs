@@ -1,0 +1,264 @@
+<div class="fm-wrap">
+  <div class="fm-hero">
+    <div class="ht">
+      <h1 class="fm-page-title" id="projTitle">项目详情</h1>
+      <p class="fm-page-sub">项目夹全部家当 · 保存文案后可重跑管线</p>
+    </div>
+    <div class="chips" id="heroChips"></div>
+  </div>
+  <div class="fm-msg error" id="errBox"></div>
+  <div class="fm-empty" id="loading">正在加载项目家当…</div>
+
+  <div id="content" style="display:none">
+
+    <div class="fm-card" id="finalSec" style="display:none">
+      <div class="fm-section-label">成片</div>
+      <div class="video-frame"><video id="finalVideo" controls preload="metadata"></video></div>
+      <div class="chips" id="finalMeta" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="fm-card" id="scriptSec" style="display:none">
+      <div class="fm-section-label">文案（可编辑 · 保存自动备份旧稿）</div>
+      <textarea class="fm-textarea" id="scriptBox" rows="18" spellcheck="false"></textarea>
+      <div style="margin-top:12px"><button class="fm-btn primary" id="saveBtn">保存</button></div>
+    </div>
+
+    <div class="fm-card" id="runSec">
+      <div class="fm-section-label">触发管线</div>
+      <p class="fm-page-sub" style="margin-bottom:6px">勾选要跑的阶段，点开始。跑完最后一问：要不要上传？—— 发布登记去发布台。</p>
+      <div class="fm-toggles" id="stageBox"></div>
+      <button class="fm-btn primary" id="runBtn">▶ 开始生成</button>
+      <div id="progress" style="display:none;margin-top:16px">
+        <div id="steps"></div>
+        <div id="jobState" style="font-size:12.5px;color:var(--muted);margin-top:8px"></div>
+        <div id="failLogs"></div>
+      </div>
+    </div>
+
+    <div class="fm-card" id="posterSec" style="display:none">
+      <div class="fm-section-label">海报三尺寸</div>
+      <div class="fm-thumbs" id="posterRow"></div>
+    </div>
+    <div class="fm-card" id="qaSec" style="display:none">
+      <div class="fm-section-label">QA 抽帧 · 点击放大</div>
+      <div class="fm-thumbs" id="qaRow"></div>
+    </div>
+    <div class="fm-card" id="cardsSec" style="display:none">
+      <div class="fm-section-label">封面素材（cards/）</div>
+      <div class="fm-thumbs" id="cardsRow"></div>
+    </div>
+    <div class="fm-card" id="uploadSec" style="display:none">
+      <div class="fm-section-label">上传包</div>
+      <div id="uploadMeta"></div>
+      <ul class="file-list" id="uploadList"></ul>
+    </div>
+
+    <div class="fm-card" id="reviewSec" style="display:none">
+      <div class="fm-section-label">评审报告（qa/review.md）</div>
+      <div id="reviewBody" style="font-size:13.5px;line-height:1.7"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var NAME = decodeURIComponent(location.pathname.replace(/^\/projects\//, '').replace(/\/+$/, ''));
+  var API = '/api/projects/' + encodeURIComponent(NAME);
+  var errBox = document.getElementById('errBox');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function showError(m) { errBox.textContent = m; errBox.classList.add('show'); }
+  function toast(m) {
+    var t = document.createElement('div'); t.className = 'fm-toast'; t.textContent = m;
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 400); }, 4200);
+  }
+  function api(url, opt) {
+    return fetch(url, opt).then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
+        throw new Error((j.error || 'HTTP ' + r.status) + (j.detail ? '：' + j.detail : ''));
+      });
+      return r.json();
+    });
+  }
+  document.getElementById('projTitle').textContent = '项目：' + NAME;
+  document.title = '项目 ' + NAME;
+
+  var STAGES = ['tts', 'cards', 'slides', 'render', 'poster', 'package', 'review'];
+  var box = document.getElementById('stageBox');
+  STAGES.forEach(function (s) {
+    var lb = document.createElement('label');
+    lb.innerHTML = '<input type="checkbox" value="' + s + '" checked><span class="tg">' + s + '</span>';
+    box.appendChild(lb);
+  });
+
+  // 保存文案
+  document.getElementById('saveBtn').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    api(API + '/script', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ script: document.getElementById('scriptBox').value })
+    }).then(function () {
+      toast('文案已保存（旧文案已备份到 qa/）');
+    }).catch(function (e) { showError('保存失败：' + e.message); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  // 触发管线 + 轮询
+  var pollTimer = null;
+  document.getElementById('runBtn').addEventListener('click', function () {
+    var stages = Array.prototype.slice.call(box.querySelectorAll('input:checked')).map(function (i) { return i.value; });
+    if (!stages.length) { showError('至少勾选一个阶段'); return; }
+    var btn = this; btn.disabled = true;
+    api(API + '/run', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stages: stages })
+    }).then(function (j) {
+      document.getElementById('progress').style.display = '';
+      poll(j.job_id);
+    }).catch(function (e) { showError('触发失败：' + e.message); btn.disabled = false; });
+  });
+
+  function poll(id) {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      api('/api/jobs/' + id).then(renderJob).catch(function (e) {
+        clearInterval(pollTimer);
+        document.getElementById('runBtn').disabled = false;
+        showError('轮询失败：' + e.message);
+      });
+    }, 2000);
+  }
+
+  function renderJob(job) {
+    var el = document.getElementById('steps');
+    el.innerHTML = job.steps.map(function (s, i) {
+      var cls = s.status === 'done' ? 'done' : s.status === 'running' ? 'run' : s.status === 'failed' ? 'err' : '';
+      var log = '';
+      if (s.status === 'failed' && s.log) {
+        log = '<pre style="font-family:var(--font-mono);font-size:11.5px;background:var(--rose-bg);color:var(--rose);border-radius:8px;padding:10px 14px;margin:8px 0 4px 42px;overflow-x:auto;white-space:pre-wrap">' +
+          s.log.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>';
+      }
+      return '<div class="fm-step ' + cls + '"><span class="dot">' + (i + 1) + '</span>' +
+        '<span class="nm">' + s.name + '</span><span class="st">' + s.status + '</span></div>' + log;
+    }).join('');
+    document.getElementById('jobState').textContent = 'job 状态：' + job.status +
+      (job.error ? '（' + job.error + '）' : '');
+    if (job.status !== 'running') {
+      clearInterval(pollTimer);
+      document.getElementById('runBtn').disabled = false;
+      if (job.status === 'done') toast('管线跑完。要不要上传？—— 发布登记在【发布台】。建议刷新页面看新家当。');
+    }
+  }
+
+  // ===== 渲染家当 =====
+  api(API).then(function (d) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('content').style.display = '';
+
+    function fileUrl(rel) { return '/api/projects/' + encodeURIComponent(NAME) + '/file/' + rel.split('/').map(encodeURIComponent).join('/'); }
+    function show(secId) { document.getElementById(secId).style.display = ''; }
+    function thumb(rel, f, cls) {
+      return '<figure class="fm-thumb ' + (cls || '') + '"><img loading="lazy" src="' + fileUrl(rel + '/' + f) + '" ' +
+        'onerror="this.closest(\'figure\').style.display=\'none\'" onclick="fmLightbox(this.src)">' +
+        '<figcaption>' + esc(f) + '</figcaption></figure>';
+    }
+
+    // 顶部状态
+    var chips = [];
+    if (d.has_final) chips.push('<span class="fm-pill dark">有成片</span>');
+    if (d.files.poster && d.files.poster.length) chips.push('<span class="fm-pill ok">海报</span>');
+    if (d.files.upload && d.files.upload.length) chips.push('<span class="fm-pill ok">上传包</span>');
+    if (d.duration) chips.push('<span class="fm-pill chip">时长 ' + Math.floor(d.duration / 60) + ':' + String(Math.round(d.duration % 60)).padStart(2, '0') + '</span>');
+    if (d.sentences) chips.push('<span class="fm-pill chip">' + d.sentences + ' 句</span>');
+    document.getElementById('heroChips').innerHTML = chips.join('');
+
+    // 文案
+    if (d.script != null) {
+      show('scriptSec');
+      document.getElementById('scriptBox').value = d.script;
+    }
+
+    // 成片
+    if (d.has_final) {
+      show('finalSec');
+      document.getElementById('finalVideo').src = API + '/file/final.mp4';
+    }
+
+    // 评审表
+    if (d.review) {
+      show('reviewSec');
+      var lines = d.review.split('\n'), html = [], rows = [];
+      function flushTbl() {
+        if (!rows.length) return;
+        html.push('<table class="review-tbl">');
+        rows.forEach(function (r, i) {
+          var cells = r.replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
+          if (cells.every(function (c) { return /^:?-{2,}:?$/.test(c); })) return;
+          var tag = i === 0 ? 'th' : 'td';
+          html.push('<tr>' + cells.map(function (c) { return '<' + tag + '>' + c + '</' + tag + '>'; }).join('') + '</tr>');
+        });
+        html.push('</table>');
+        rows = [];
+      }
+      lines.forEach(function (ln) {
+        if (/^\s*\|/.test(ln)) rows.push(ln);
+        else { flushTbl(); html.push(ln.trim() ? esc(ln) : '<br>'); }
+      });
+      flushTbl();
+      document.getElementById('reviewBody').innerHTML = html.join('\n');
+    }
+
+    // 海报：只挑图片文件；全部失效则显示空态而不是裂图
+    var posters = (d.files.poster || []).filter(function (f) { return /\.(jpg|jpeg)$/i.test(f); });
+    if (posters.length) {
+      show('posterSec');
+      document.getElementById('posterRow').innerHTML = posters.map(function (f) {
+        var name = f.split('/').pop();
+        var cls = /9x16/i.test(name) ? 'tall' : (/1x1/i.test(name) ? 'square' : '');
+        return thumb('poster', name, cls);
+      }).join('');
+    }
+
+    // QA 帧
+    var qas = (d.files.qa || []).filter(function (f) { return /\.(jpg|jpeg|png)$/i.test(f) && !/backup/.test(f); });
+    if (qas.length) {
+      show('qaSec');
+      document.getElementById('qaRow').innerHTML = qas.map(function (f) {
+        return thumb('qa', f);
+      }).join('');
+    }
+
+    // 上传包
+    var ups = d.files.upload || [];
+    if (ups.length) {
+      show('uploadSec');
+      var meta = document.getElementById('uploadMeta');
+      if (ups.indexOf('upload/upload_data.json') >= 0) {
+        fetch(fileUrl('upload/upload_data.json')).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (!j) return;
+          meta.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+            (j.title ? '<span class="fm-pill chip">标题：' + esc(String(j.title)) + '</span>' : '') +
+            (j.tags ? '<span class="fm-pill chip">tags：' + esc(String(j.tags)) + '</span>' : '') +
+            '</div>';
+        }).catch(function () {});
+      }
+      document.getElementById('uploadList').innerHTML = ups.map(function (f) {
+        return '<li><a href="' + fileUrl(f) + '" target="_blank">' + esc(f) + '</a></li>';
+      }).join('');
+    }
+
+    // cards
+    var cards = (d.files.cards || []).filter(function (f) { return /\.(jpg|jpeg|png)$/i.test(f) && !f.endsWith('/'); });
+    if (cards.length) {
+      show('cardsSec');
+      document.getElementById('cardsRow').innerHTML = cards.slice(0, 12).map(function (f) {
+        return thumb('cards', f.split('/').pop());
+      }).join('');
+    }
+  }).catch(function (e) {
+    document.getElementById('loading').style.display = 'none';
+    showError('加载失败：' + e.message);
+  });
+})();
+</script>
