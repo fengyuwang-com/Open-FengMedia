@@ -1,13 +1,14 @@
 <section class="page-header">
-  <h1>🎬 流水线状态</h1>
-  <p class="muted">A线全自动 AI 出片 + B线人主 AI 辅</p>
+  <h1><%= t('pipeline.title') %></h1>
+  <p class="muted"><%= t('pipeline.sub') %></p>
 </section>
 
 <% for (const line of pipeline) { %>
 <div class="card" style="margin-bottom:1.5rem">
   <h2 style="margin-bottom:1rem;font-size:1.1rem"><%= line.line %></h2>
+  <div class="table-scroll">
   <table class="table">
-    <thead><tr><th>阶段</th><th>脚本</th><th>状态</th><th>说明</th></tr></thead>
+    <thead><tr><th><%= t('pipeline.thStage') %></th><th><%= t('pipeline.thScript') %></th><th><%= t('pipeline.thStatus') %></th><th><%= t('pipeline.thNote') %></th></tr></thead>
     <tbody>
     <% for (const s of line.stages) { %>
       <tr>
@@ -19,41 +20,42 @@
     <% } %>
     </tbody>
   </table>
+  </div>
 </div>
 <% } %>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.5rem">
   <div class="stat-tile">
-    <div class="stat-label">已生成视频</div>
+    <div class="stat-label"><%= t('pipeline.statVideos') %></div>
     <div class="stat-value"><%= videoCount %></div>
   </div>
   <div class="stat-tile">
-    <div class="stat-label">总大小</div>
+    <div class="stat-label"><%= t('pipeline.statSize') %></div>
     <div class="stat-value"><%= totalSizeMB %></div>
   </div>
   <div class="stat-tile">
-    <div class="stat-label">待发布</div>
+    <div class="stat-label"><%= t('pipeline.statPending') %></div>
     <div class="stat-value"><%= pendingCount %></div>
   </div>
 </div>
 
 <div class="card" style="margin-top:1.5rem">
-  <h2 style="margin-bottom:0.8rem;font-size:1.1rem">🚀 一键运行</h2>
-  <pre style="background:#1a1d23;color:#e5e7eb;padding:1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto"><code># A线全自动（含爬虫）
+  <h2 style="margin-bottom:0.8rem;font-size:1.1rem"><%= t('pipeline.runTitle') %></h2>
+  <pre style="background:#1a1d23;color:#e5e7eb;padding:1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto"><code># <%= t('pipeline.commentFull') %>
 python pipeline/run_all.py --full
 
-# A线全自动（已有选题）
+# <%= t('pipeline.commentTopics') %>
 python pipeline/run_all.py
 
-# 指定选题，从TTS开始
+# <%= t('pipeline.commentTid') %>
 python pipeline/run_all.py --tid t003
 
-# B线：语音转文字
+# <%= t('pipeline.commentTranscribe') %>
 python pipeline/stepB1_transcribe.py 视频.mp4
 
-# B线：高光剪辑
+# <%= t('pipeline.commentClip') %>
 python pipeline/stepB2_clip.py pipeline/output/xxx/transcript.json --source 视频.mp4
 
-# 发布B站
+# <%= t('pipeline.commentUpload') %>
 AUTO_PUBLISH=1 python tools/social-auto-upload/batch_upload_v4_cover_api.py</code></pre>
 </div>

@@ -1,0 +1,194 @@
+<style>
+  .af-chat-card { display: flex; flex-direction: column; height: calc(100vh - 250px); min-height: 560px; }
+  .af-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; background: var(--stone-100); border-radius: 12px; }
+  .af-msg { max-width: 96%; padding: 12px 16px; border-radius: 14px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; font-size: 15.5px; }
+  .af-msg.user { align-self: flex-end; background: var(--orange); color: #fff; border-bottom-right-radius: 4px; }
+  .af-msg.bot { align-self: flex-start; background: var(--bg-card, #fff); color: var(--ink); border: 1px solid var(--subtle); border-bottom-left-radius: 4px; }
+  .af-msg.bot.err { color: var(--red, #b3403a); border-color: #e8c8c4; background: var(--orange-light); }
+  .af-form { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid var(--subtle); }
+  .af-form input { flex: 1; }
+  .af-meta { color: var(--muted); font-size: 12px; margin-top: 10px; text-align: center; }
+  .af-msg strong { font-weight: 700; }
+  .af-msg code { background: var(--stone-100); border: 1px solid var(--subtle); border-radius: 4px; padding: 1px 5px; font-size: 13.5px; }
+  .af-msg pre { background: var(--stone-100); border: 1px solid var(--subtle); border-radius: 8px; padding: 10px; font-size: 13.5px; margin: 6px 0; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; overflow-x: auto; max-width: 100%; box-sizing: border-box; }
+  .af-msg h3, .af-msg h4 { margin: 6px 0 2px; }
+  #afKeyWrap .fm-input { margin-bottom: 10px; font-size: 16px; padding: 12px 14px; }
+  /* 等待动画：三点呼吸 */
+  .af-typing { display: inline-flex; gap: 6px; padding: 6px 2px; }
+  .af-typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: afBounce 1.2s infinite ease-in-out; }
+  .af-typing i:nth-child(2) { animation-delay: 0.15s; }
+  .af-typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes afBounce { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .af-typing i { animation: none; opacity: 0.6; } }
+  .af-head { display: flex; justify-content: space-between; align-items: center; }
+  .af-head .fm-btn { font-size: 12px; padding: 6px 12px; }
+</style>
+
+<div class="fm-wrap" style="max-width:1180px">
+  <h1 class="fm-page-title" style="text-align:center"><%= t('aifeng.title') %></h1>
+  <p class="fm-page-sub" style="text-align:center"><%= t('aifeng.sub') %></p>
+  <p class="af-meta" style="margin-top:6px"><%= t('aifeng.disclaimer') %></p>
+
+  <details class="fm-card" id="afKeyWrap" style="margin-bottom:16px">
+    <summary class="fm-section-label" style="cursor:pointer"><%= t('aifeng.connSettings') %></summary>
+    <div style="margin-top:12px">
+      <input id="afKey" class="fm-input" type="password" placeholder="<%= t('aifeng.keyPlaceholder') %>" autocomplete="off">
+      <input id="afModel" class="fm-input" placeholder="<%= t('aifeng.modelPlaceholder') %>" autocomplete="off">
+      <input id="afBase" class="fm-input" placeholder="<%= t('aifeng.basePlaceholder') %>" autocomplete="off">
+      <select id="afApiType" class="fm-input">
+        <option value="chat_completions"><%= t('aifeng.apiChat') %></option>
+        <option value="responses"><%= t('aifeng.apiResponses') %></option>
+        <option value="claude_messages"><%= t('aifeng.apiClaude') %></option>
+      </select>
+      <button id="afSave" class="fm-btn primary" style="width:100%"><%= t('aifeng.btnSave') %></button>
+      <div class="af-meta"><%= t('aifeng.keyNote') %></div>
+    </div>
+  </details>
+
+  <section class="fm-card af-chat-card">
+    <div class="af-head fm-section-label" style="padding-bottom:8px"><%= t('aifeng.chatLabel') %>
+      <span>
+        <button class="fm-btn" id="afDownload"><%= t('aifeng.btnDownload') %></button>
+        <button class="fm-btn" id="afClear"><%= t('aifeng.btnClear') %></button>
+      </span>
+    </div>
+    <div class="af-log" id="afLog">
+      <div class="fm-empty" id="afEmpty"><%= t('aifeng.empty') %></div>
+    </div>
+    <form class="af-form" id="afForm">
+      <input id="afQ" class="fm-input" placeholder="<%= t('aifeng.inputPlaceholder') %>" autocomplete="off">
+      <button class="fm-btn primary" id="afSend"><%= t('aifeng.btnSend') %></button>
+    </form>
+    <div class="af-meta"><%= t('aifeng.storageNote') %></div>
+  </section>
+</div>
+
+<script>
+  var I18N = {
+    saved: <%- JSON.stringify(t('aifeng.jsSaved')) %>,
+    btnSave: <%- JSON.stringify(t('aifeng.btnSave')) %>,
+    empty: <%- JSON.stringify(t('aifeng.empty')) %>,
+    noKey: <%- JSON.stringify(t('aifeng.jsNoKey')) %>,
+    thinking: <%- JSON.stringify(t('aifeng.jsThinking')) %>,
+    errorPrefix: <%- JSON.stringify(t('aifeng.jsErrorPrefix')) %>,
+    noAnswer: <%- JSON.stringify(t('aifeng.jsNoAnswer')) %>,
+    networkError: <%- JSON.stringify(t('aifeng.jsNetworkError')) %>,
+    downloadPrefix: <%- JSON.stringify(t('aifeng.downloadPrefix')) %>
+  };
+  (function () {
+    var KEY = 'fm_aifeng_key', MODEL = 'fm_aifeng_model', HIST = 'fm_aifeng_hist',
+        BASE = 'fm_aifeng_base', APITYPE = 'fm_aifeng_apitype';
+    var log = document.getElementById('afLog'),
+        q = document.getElementById('afQ'),
+        keyIn = document.getElementById('afKey'),
+        modelIn = document.getElementById('afModel'),
+        baseIn = document.getElementById('afBase'),
+        apiTypeIn = document.getElementById('afApiType');
+    keyIn.value = localStorage.getItem(KEY) || '';
+    modelIn.value = localStorage.getItem(MODEL) || '';
+    baseIn.value = localStorage.getItem(BASE) || '';
+    apiTypeIn.value = localStorage.getItem(APITYPE) || 'chat_completions';
+    document.getElementById('afSave').onclick = function () {
+      localStorage.setItem(KEY, keyIn.value.trim());
+      localStorage.setItem(MODEL, modelIn.value.trim());
+      localStorage.setItem(BASE, baseIn.value.trim());
+      localStorage.setItem(APITYPE, apiTypeIn.value);
+      this.textContent = I18N.saved; var b = this;
+      setTimeout(function(){ b.textContent = I18N.btnSave; }, 1200);
+    };
+
+    function esc(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    // 轻量 Markdown：先转义再转换，防 XSS
+    function md(s) {
+      var h = esc(s);
+      h = h.replace(/```([\s\S]*?)```/g, function(_, c){ return '<pre style="white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box">' + c.replace(/^\n/) + '</pre>'; });
+      h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      h = h.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      h = h.replace(/^### (.+)$/gm, '<h4>$1</h4>');
+      h = h.replace(/^## (.+)$/gm, '<h3>$1</h3>');
+      h = h.replace(/^# (.+)$/gm, '<h3>$1</h3>');
+      h = h.replace(/^[-·] (.+)$/gm, '· $1<br>');
+      return h;
+    }
+    function add(cls, text, isHtml) {
+      document.getElementById('afEmpty') && document.getElementById('afEmpty').remove();
+      var d = document.createElement('div');
+      d.className = 'af-msg ' + cls;
+      if (isHtml) { d.innerHTML = md(text); d.dataset.raw = text; }
+      else { d.textContent = text; }
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    function saveHist() {
+      var rows = [];
+      document.querySelectorAll('.af-msg.user, .af-msg.bot:not(.err)').forEach(function (m) {
+        rows.push({ role: m.classList.contains('user') ? 'user' : 'assistant',
+                    content: m.classList.contains('user') ? m.textContent : (m.dataset.raw || m.textContent) });
+      });
+      try { localStorage.setItem(HIST, JSON.stringify(rows.slice(-100))); } catch (e) {}
+      return rows;
+    }
+    function restoreHist() {
+      try {
+        var rows = JSON.parse(localStorage.getItem(HIST) || '[]');
+        rows.forEach(function (r) {
+          if (r.role === 'user') add('user', r.content);
+          else add('bot', r.content, true);
+        });
+      } catch (e) {}
+    }
+    restoreHist();
+
+    document.getElementById('afDownload').onclick = function () {
+      var rows = saveHist();
+      var blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), messages: rows }, null, 2)],
+                          { type: 'application/json;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = I18N.downloadPrefix + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+    };
+    document.getElementById('afClear').onclick = function () {
+      log.innerHTML = '<div class="fm-empty" id="afEmpty">' + I18N.empty + '</div>';
+      try { localStorage.removeItem(HIST); } catch (e) {}
+    };
+
+    document.getElementById('afForm').onsubmit = async function (e) {
+      e.preventDefault();
+      var key = (localStorage.getItem(KEY) || '').trim();
+      if (!key) { add('bot err', I18N.noKey); return; }
+      var text = q.value.trim(); if (!text) return;
+      q.value = '';
+      add('user', text);
+      var bot = add('bot', '');
+      bot.innerHTML = '<span class="af-typing"><i></i><i></i><i></i></span> ' + I18N.thinking;
+      document.getElementById('afSend').disabled = true;
+      var rows = saveHist();
+      var hist = rows.slice(0, -1).slice(-16);
+      try {
+        var r = await fetch('/api/aifeng/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: key, model: localStorage.getItem(MODEL) || '',
+                                 base_url: localStorage.getItem(BASE) || '',
+                                 api_type: localStorage.getItem(APITYPE) || 'chat_completions',
+                                 message: text, history: hist })
+        });
+        var d = await r.json();
+        if (d.answer) { bot.innerHTML = md(d.answer); bot.dataset.raw = d.answer; }
+        else { bot.textContent = d.error ? I18N.errorPrefix + d.error : I18N.noAnswer; if (d.error) bot.classList.add('err'); }
+        if (!r.ok) bot.classList.add('err');
+      } catch (err) {
+        bot.textContent = I18N.networkError + err;
+        bot.classList.add('err');
+      }
+      document.getElementById('afSend').disabled = false;
+      saveHist();
+      log.scrollTop = log.scrollHeight;
+    };
+  })();
+</script>

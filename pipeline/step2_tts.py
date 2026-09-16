@@ -20,6 +20,48 @@ VOICE = "zh-CN-XiaoxiaoNeural"   # 晓晓（用户拍板的临时默认, 可随�
 RATE = "+8%"                     # 稍快, 口播感
 FALLBACK_VOICE = "zh-CN-YunxiNeural"
 
+# ── 本地 TTS 自动探测（2026-09-09 已联调跑通，voice_07 为默认音色）──
+# 规则：显式开关（FENGMEDIA_LOCAL_TTS=1）且 IndexTTS 目录 + 转接脚本都在，才走本地；
+# 默认关闭——8G 显存一次只跑一个大模型，开本地 TTS 前先确认无其他 GPU 任务在跑。
+LOCAL_TTS_SCRIPT = Path("~/local-tts/feng_local_tts.py")
+LOCAL_TTS_DIR = Path("~/IndexTTS")
+
+
+def local_tts_available() -> bool:
+    """本地 IndexTTS 可用当且仅当：开关开了 + 目录在 + 转接脚本在。"""
+    import os
+    return (os.environ.get("FENGMEDIA_LOCAL_TTS") == "1"
+            and LOCAL_TTS_DIR.is_dir()
+            and LOCAL_TTS_SCRIPT.is_file())
+
+
+def synth_local(text: str, out_file: Path, voice: str = "voice_07") -> bool:
+    """调本地 IndexTTS-2 合成；成功返回 True，失败由调用方回落 edge-tts。"""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="fm_tts_") as tmp:
+        script = Path(tmp) / "文案.md"
+        script.write_text(f"# 临稿\n\n{text}\n", encoding="utf-8")
+        cmd = ["uv", "run", "python", str(LOCAL_TTS_SCRIPT), tmp]
+        if voice != "voice_07":
+            cmd += ["--voice", voice]
+        try:
+            r = subprocess.run(cmd, cwd=str(LOCAL_TTS_DIR), timeout=600,
+                               capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+        except Exception as e:
+            print(f"[TTS] 本地合成异常，回落 edge-tts: {e}")
+            return False
+        if r.returncode != 0:
+            print(f"[TTS] 本地合成失败( exit={r.returncode} )，回落 edge-tts")
+            return False
+        wav = Path(tmp) / "audio" / "voice.wav"
+        if not wav.exists():
+            print("[TTS] 本地无产出，回落 edge-tts")
+            return False
+        out_file.write_bytes(wav.read_bytes())
+        return True
+
 
 async def synth(text: str, out_file: Path, voice: str = VOICE):
     await edge_tts.Communicate(text, voice, rate=RATE).save(str(out_file))

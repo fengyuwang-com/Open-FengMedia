@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-cd /d "C~/social-auto-upload"
+cd /d "~/social-auto-upload"
 
 :: ========== 激活虚拟环境 ==========
 call .venv\Scripts\activate.bat

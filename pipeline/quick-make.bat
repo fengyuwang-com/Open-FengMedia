@@ -7,7 +7,7 @@ REM    quick-make.bat t010 --no-img  跳过配图 (仅当 images/ 已有时)
 REM  产物: pipeline/output/<tid>/final_hypeframes.mp4
 REM  前置: pipeline/output/<tid>/script.md (必备) + voice.mp3 (必备或自动生成)
 REM ============================================================
-cd /d C~/FengMedia
+cd /d ~/FengMedia
 
 set TID=%1
 if "%TID%"=="" (

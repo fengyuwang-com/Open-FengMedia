@@ -1,0 +1,241 @@
+<% var I18N = {
+  funnelTitle: t('leadsFunnel.funnelTitle'),
+  stageSent: t('leadsFunnel.stageSent'), stageDelivered: t('leadsFunnel.stageDelivered'),
+  stageOpened: t('leadsFunnel.stageOpened'), stageReplied: t('leadsFunnel.stageReplied'),
+  stageDeep: t('leadsFunnel.stageDeep'),
+  convFromPrev: t('leadsFunnel.convFromPrev'),
+  noData: t('leadsFunnel.noData'), csvMissing: t('leadsFunnel.csvMissing'),
+  northStarTitle: t('leadsFunnel.northStarTitle'), repliesUnit: t('leadsFunnel.repliesUnit'),
+  goalLabel: t('leadsFunnel.goalLabel'), progressPct: t('leadsFunnel.progressPct'),
+  variantsTitle: t('leadsFunnel.variantsTitle'), variantsEmpty: t('leadsFunnel.variantsEmpty'),
+  colVariant: t('leadsFunnel.colVariant'), colSent: t('leadsFunnel.colSent'),
+  colReplied: t('leadsFunnel.colReplied'), colRate: t('leadsFunnel.colRate'),
+  leadsTitle: t('leadsFunnel.leadsTitle'), dbUnavailable: t('leadsFunnel.dbUnavailable'),
+  totalLeads: t('leadsFunnel.totalLeads'), withEmail: t('leadsFunnel.withEmail'),
+  byCategory: t('leadsFunnel.byCategory'), categoriesEmpty: t('leadsFunnel.categoriesEmpty'),
+  recentTitle: t('leadsFunnel.recentTitle'),
+  colSentAt: t('leadsFunnel.colSentAt'), colLeadId: t('leadsFunnel.colLeadId'),
+  colCompany: t('leadsFunnel.colCompany'), colBatch: t('leadsFunnel.colBatch'),
+  colOutcome: t('leadsFunnel.colOutcome'), colReplyClass: t('leadsFunnel.colReplyClass'),
+  colNote: t('leadsFunnel.colNote'), recentEmpty: t('leadsFunnel.recentEmpty'),
+  loadFail: t('leadsFunnel.loadFail'), toPool: t('leadsFunnel.toPool')
+}; %>
+<div class="fm-wrap">
+  <h1 class="fm-page-title"><%= t('leadsFunnel.title') %></h1>
+  <p class="fm-page-sub"><%= t('leadsFunnel.sub') %> · <a href="/leads/pool"><%= I18N.toPool %></a></p>
+
+  <div aria-live="polite" id="funnelRoot"><div class="fm-empty"><%= t('nav.healthChecking') %></div></div>
+</div>
+
+<script>
+  var I18N = <%- JSON.stringify(I18N) %>;
+  var STAGE_KEYS = ['sent', 'delivered', 'opened', 'replied', 'deep'];
+  var STAGE_LABELS = {
+    sent: I18N.stageSent, delivered: I18N.stageDelivered, opened: I18N.stageOpened,
+    replied: I18N.stageReplied, deep: I18N.stageDeep
+  };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ① 五级漏斗条：瑞士风安全橙渐深，宽度按相对占比，各级下方挂转化率
+  function renderFunnel(conv) {
+    var card = el('section', 'fm-card');
+    card.appendChild(el('h2', '', I18N.funnelTitle));
+    if (!conv[0].count) {
+      card.appendChild(el('div', 'fm-empty', I18N.noData));
+      return card;
+    }
+    var max = conv[0].count;
+    conv.forEach(function (f) {
+      var row = el('div', '', '');
+      row.style.cssText = 'margin:14px 0';
+      var label = el('div', '', '');
+      label.style.cssText = 'display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px';
+      label.appendChild(el('strong', '', STAGE_LABELS[f.key] || f.key));
+      var rate = f.rate === null ? '' : ' · ' + I18N.convFromPrev + ' ' + f.rate + '%';
+      label.appendChild(el('span', 'fm-pill ' + (f.count ? 'ok' : 'wait'), f.count.toLocaleString() + rate));
+      row.appendChild(label);
+      var track = el('div', '', '');
+      track.style.cssText = 'background:var(--stone-100);border-radius:4px;height:22px;overflow:hidden';
+      var fill = el('div', '', '');
+      var pct = max ? Math.max((f.count / max) * 100, f.count ? 2 : 0) : 0;
+      fill.style.cssText = 'width:' + pct + '%;height:100%;background:rgba(234,88,12,' +
+        (0.35 + 0.13 * STAGE_KEYS.indexOf(f.key)).toFixed(2) + ')';
+      track.appendChild(fill);
+      row.appendChild(track);
+      card.appendChild(row);
+    });
+    return card;
+  }
+
+  // ② 北极星大数字 + 进度条（目标 100）
+  function renderNorthStar(ns) {
+    var card = el('section', 'fm-card');
+    card.appendChild(el('h2', '', I18N.northStarTitle));
+    var big = el('div', '', '');
+    big.style.cssText = 'display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0';
+    var num = el('span', '', String(ns.replies));
+    num.style.cssText = 'font-size:64px;font-weight:700;line-height:1;color:var(--ink)';
+    big.appendChild(num);
+    big.appendChild(el('span', 'fm-pill ' + (ns.replies >= ns.goal ? 'ok' : 'wait'),
+      '/ ' + ns.goal + ' ' + I18N.repliesUnit));
+    big.appendChild(el('span', 'fm-pill chip', I18N.goalLabel));
+    card.appendChild(big);
+    var track = el('div', '', '');
+    track.style.cssText = 'background:var(--stone-100);border-radius:4px;height:26px;overflow:hidden';
+    var fill = el('div', '', '');
+    fill.style.cssText = 'width:' + Math.max(ns.pct, ns.replies ? 1 : 0) + '%;height:100%;' +
+      'background:rgba(234,88,12,0.85);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;' +
+      (ns.pct >= 18 ? 'color:#fff;font-size:13px;font-weight:600' : '');
+    fill.textContent = ns.pct >= 18 ? I18N.progressPct + ' ' + ns.pct + '%' : '';
+    track.appendChild(fill);
+    card.appendChild(track);
+    if (ns.pct < 18) {
+      var p = el('p', '', I18N.progressPct + ' ' + ns.pct + '%');
+      p.style.cssText = 'margin:8px 0 0;font-size:14px;color:var(--muted)';
+      card.appendChild(p);
+    }
+    return card;
+  }
+
+  // ③ 变体分组小表（A/B/C）
+  function renderVariants(variants) {
+    var card = el('section', 'fm-card');
+    card.appendChild(el('h2', '', I18N.variantsTitle));
+    if (!variants.length) {
+      card.appendChild(el('div', 'fm-empty', I18N.variantsEmpty));
+      return card;
+    }
+    var table = el('table', '', '');
+    table.style.cssText = 'border-collapse:collapse;width:100%;max-width:560px';
+    var thead = el('thead', '', '');
+    var hr = el('tr', '', '');
+    [I18N.colVariant, I18N.colSent, I18N.colReplied, I18N.colRate].forEach(function (h) {
+      var th = el('th', '', h);
+      th.style.cssText = 'padding:8px;font-size:14px;border-bottom:2px solid var(--subtle);text-align:left';
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el('tbody', '', '');
+    variants.forEach(function (v) {
+      var tr = el('tr', '', '');
+      [v.variant, v.sent.toLocaleString(), v.replied.toLocaleString(),
+        v.rate === null ? '—' : v.rate + '%'].forEach(function (c, i) {
+        var td = el('td', '', c);
+        td.style.cssText = 'padding:8px;font-size:14px;border-bottom:1px solid var(--subtle);' +
+          (i ? '' : 'font-weight:600');
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    card.appendChild(table);
+    return card;
+  }
+
+  // ④ 名单概览（leads.db 只读统计）
+  function renderLeadsOverview(lo) {
+    var card = el('section', 'fm-card');
+    card.appendChild(el('h2', '', I18N.leadsTitle));
+    if (!lo.dbReady) {
+      card.appendChild(el('div', 'fm-empty', I18N.dbUnavailable));
+      return card;
+    }
+    var pills = el('div', '', '');
+    pills.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin:10px 0';
+    pills.appendChild(el('span', 'fm-pill chip', I18N.totalLeads + ' ' + lo.total.toLocaleString()));
+    pills.appendChild(el('span', 'fm-pill ' + (lo.withEmail ? 'ok' : 'wait'),
+      I18N.withEmail + ' ' + lo.withEmail.toLocaleString()));
+    card.appendChild(pills);
+    if (!lo.byCategory.length) {
+      card.appendChild(el('div', 'fm-empty', I18N.categoriesEmpty));
+      return card;
+    }
+    var catWrap = el('div', '', '');
+    catWrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    var maxC = lo.byCategory[0].count;
+    lo.byCategory.forEach(function (c) {
+      var pill = el('span', 'fm-pill ' + (c.count ? 'ok' : 'wait'),
+        c.category + ' ×' + c.count.toLocaleString());
+      if (c.count === maxC && c.count) pill.style.fontWeight = '700';
+      catWrap.appendChild(pill);
+    });
+    card.appendChild(catWrap);
+    return card;
+  }
+
+  // ⑤ 最近 outreach 记录表（≤20 行）
+  function renderRecent(recent) {
+    var card = el('section', 'fm-card');
+    card.appendChild(el('h2', '', I18N.recentTitle));
+    if (!recent.length) {
+      card.appendChild(el('div', 'fm-empty', I18N.recentEmpty));
+      return card;
+    }
+    var table = el('table', '', '');
+    table.style.cssText = 'border-collapse:collapse;width:100%;min-width:640px';
+    var thead = el('thead', '', '');
+    var hr = el('tr', '', '');
+    [I18N.colSentAt, I18N.colLeadId, I18N.colCompany, I18N.colVariant,
+      I18N.colBatch, I18N.colOutcome, I18N.colReplyClass, I18N.colNote].forEach(function (h) {
+      var th = el('th', '', h);
+      th.style.cssText = 'padding:8px;font-size:14px;border-bottom:2px solid var(--subtle);text-align:left';
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el('tbody', '', '');
+    recent.forEach(function (r) {
+      var tr = el('tr', '', '');
+      [r.sent_at || '—', r.lead_id || '—', r.company || '—', r.variant || '—',
+        r.batch || '—', r.outcome || '—', r.reply_class || '—', r.note || ''].forEach(function (c, i) {
+        var td = el('td', '', c);
+        td.style.cssText = 'padding:6px 8px;font-size:13px;border-bottom:1px solid var(--subtle);' +
+          (i === 7 ? 'max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' : '');
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    var wrap = el('div', '', '');
+    wrap.style.cssText = 'overflow-x:auto';
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  async function load() {
+    var root = document.getElementById('funnelRoot');
+    try {
+      var res = await fetch('/api/leads/board', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var d = await res.json();
+      var csv = d.csv || {};
+      var leads = d.leads || {};
+      root.innerHTML = '';
+      var funnelData = (csv.funnel && csv.funnel.length) ? csv.funnel :
+        STAGE_KEYS.map(function (k, i) { return { key: k, count: 0, rate: i ? 0 : null }; });
+      root.appendChild(renderFunnel(funnelData));
+      root.appendChild(renderNorthStar(csv.northStar || { replies: 0, goal: 100, pct: 0 }));
+      root.appendChild(renderVariants(csv.variants || []));
+      root.appendChild(renderLeadsOverview(leads));
+      root.appendChild(renderRecent(csv.recent || []));
+      if (csv.ready === false) {
+        var warn = el('div', 'fm-empty', I18N.csvMissing);
+        warn.style.marginTop = '12px';
+        root.appendChild(warn);
+      }
+    } catch (e) {
+      root.innerHTML = '';
+      root.appendChild(el('div', 'fm-empty', I18N.loadFail + e.message));
+    }
+  }
+
+  load();
+</script>

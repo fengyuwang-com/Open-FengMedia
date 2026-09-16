@@ -13,6 +13,7 @@ v3 改进（言之有物）:
 - lineage.json：按 04-Harness规范 §2 落盘（event/source/matching/new_claims/privacy/publish_mode）
 """
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -23,23 +24,34 @@ from lib.persona import load_persona, check_boundary, apply_flavor
 BASE = Path(__file__).resolve().parent.parent
 OUT = BASE / "pipeline" / "output"
 PERSONAS = BASE / "content" / "personas"
-VAULT_TOPICS = Path(r"<vault-path>
+# VAULT 素材根：只读 FENG_VAULT_TOPICS（与 webui prompt-api.ts 同源，同配一个变量）；未配则置空，调用方回落本地 44 篇
+VAULT_TOPICS = Path(os.environ["FENG_VAULT_TOPICS"]) if os.environ.get("FENG_VAULT_TOPICS") else None
+# 本地回落：vault 盘不在本机时，用仓库内 44 篇授权文章当事实锚
+LOCAL_ESSAYS = BASE / "assets" / "authorized" / "site_essays"
 
-# ── 类比库 (来自 vault《内容工作流》《中国古话经济学》) ──
-ANALOGIES = [
-    "这就像你工资一万，老板让你额外交1500的特别爱国税——交三年你也不想干了。",
-    "相当于你排队买奶茶，前面的人全在插队，你还被告知插队的才是VIP。",
-    "说白了就是：牌桌规则是他定的，骰子也是他掷的，你负责输。",
-    "好比你租了个店铺，房东看你生意好，第二年直接涨租三倍——你做的越好，他越开心。",
-    "这跟你打游戏一个道理：你以为自己在操作，其实你只是NPC，大佬在刷经验。",
-    "相当于考试的时候，出题老师偷偷把答案卖给了隔壁班。",
-    "说白了，风来了猪都能飞，但风停了摔死的也是猪——关键是你会不会造翅膀。",
-    "就像你存了十年的钱准备买房，结果发现房价涨了二十倍——你的努力在系统面前不值一提。",
-    "好比你以为自己在炒股，其实是股在炒你——你以为你在做选择，其实选择早被做好了。",
-    "这就是为什么大部分人越努力越穷——不是你不努力，是游戏规则就没打算让你赢。",
-    "这就像餐厅里的菜单，看起来有100道菜，其实后厨只有一口锅。",
-    "相当于公司年会抽奖，一等奖永远是老板的亲戚——公平？从来没这回事。",
-]
+# ── 类比库（运行期从 content/quotes.md 读，人设文件是宪法、此库是快照）──
+QUOTES_FILE = BASE / "content" / "quotes.md"
+
+
+def load_quotes() -> dict[str, list[str]]:
+    """读语录库，按 ## 小节名分组。缺文件时回空（调用方有兜底）。"""
+    q: dict[str, list[str]] = {}
+    try:
+        cur = ""
+        for ln in QUOTES_FILE.read_text(encoding="utf-8").splitlines():
+            s = ln.strip()
+            if s.startswith("## "):
+                cur = s[3:].strip()
+                q[cur] = []
+            elif cur and s.startswith("- "):
+                q[cur].append(s[2:].strip())
+    except Exception:
+        pass
+    return q
+
+
+_QUOTES = load_quotes()
+ANALOGIES = next((v for k, v in _QUOTES.items() if k.startswith("类比")), [])
 
 # ── 脚本结构模板 ──
 # 每个模板项: (段落名, 内容生成函数key)
@@ -80,15 +92,17 @@ def pick_topic(topics: list[dict], index: int | None) -> dict | None:
 
 
 def try_vault素材(title: str) -> tuple[str | None, str]:
-    """尝试从 vault 找相关成稿。返回 (正文, 文件路径)。"""
-    if not VAULT_TOPICS.exists():
-        return None, ""
-    for f in VAULT_TOPICS.glob("*.md"):
-        if any(k in f.stem for k in title[:4].split()):
-            try:
-                return f.read_text(encoding="utf-8")[:3000], str(f)
-            except Exception:
-                pass
+    """尝试从 vault 找相关成稿。返回 (正文, 文件路径)。
+    vault 盘不在本机时回落到仓库内 assets/authorized/site_essays（44 篇授权文章）。"""
+    for base in ([VAULT_TOPICS] if VAULT_TOPICS else []) + [LOCAL_ESSAYS]:
+        if not base or not base.exists():
+            continue
+        for f in base.glob("*.md"):
+            if any(k in f.stem for k in title[:4].split()):
+                try:
+                    return f.read_text(encoding="utf-8")[:3000], str(f)
+                except Exception:
+                    pass
     return None, ""
 
 
@@ -111,7 +125,7 @@ def build_script_v3(topic: dict, persona: dict) -> dict:
     title = topic.get("title", "未命名")
     desc = topic.get("desc", "")
     source = topic.get("source_url", "")
-    hot = topic.get("hot", 0)
+    hot = topic.get("heat", topic.get("hot", 0))  # B3: step0 写 heat，兼容回落 hot
     vault_text, vault_path = try_vault素材(title)
     anchors = vault_paragraphs(vault_text)
     if desc and len(desc) > 20:
@@ -179,10 +193,13 @@ def build_script_v3(topic: dict, persona: dict) -> dict:
 def main():
     args = sys.argv[1:]
     index = None
-    persona_path = PERSONAS / "raging.md"
+    persona_path = PERSONAS / "objective.md"
+    route_id = ""  # D7: --route 显式传入才落 lineage/meta；不传=空串，默认 objective 链行为不变
     for i, a in enumerate(args):
         if a == "--persona" and i + 1 < len(args):
             persona_path = Path(args[i + 1])
+        elif a == "--route" and i + 1 < len(args):
+            route_id = args[i + 1].strip()
         elif a.isdigit():
             index = int(a)
     persona = load_persona(persona_path)
@@ -199,23 +216,29 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "script.md").write_text(result["script_md"], encoding="utf-8")
     needs_review = bool(result["hits"])
-    publish_mode = "ready_for_click" if needs_review else "auto"
+    # B1: divergent 人设（如索嗨）永不自动发布——无视 needs_review 一律 ready_for_click
+    divergent = persona.get("mode", "") == "divergent"
+    publish_mode = "ready_for_click" if (needs_review or divergent) else "auto"
     meta = {
         "id": tid,
         "title": topic.get("title"),
         "needs_review": needs_review,
         "boundary_hits": result["hits"],
         "persona": result["persona"],
+        "publish_mode": publish_mode,  # 下游 step4 读此字段决定 HOLD/登记状态
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "stage": "scripted",
         "version": "v3",
         "tts_chars": len(result["tts_text"]),
         "est_duration_s": round(len(result["tts_text"]) / 4.5),
     }
+    if route_id:  # D7: Route 标签随稿落盘（step4/step7 以 tid 为键，随目录自然传递）
+        meta["route_id"] = route_id
     (out_dir / "meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     # lineage.json（04-Harness规范 §2）
+    # B2: viewpoint_alignment / fengyu_view_ref 由 persona 文件声明驱动，未声明留空不造假
     lineage = {
         "event": topic.get("title"),
         "source_assets": [p for p in [result["vault_path"], topic.get("source_url", "")] if p] or ["content/topics.json"],
@@ -223,7 +246,13 @@ def main():
         "new_claims": result["new_claims"],
         "privacy_check": "passed",
         "publish_mode": publish_mode,
+        "viewpoint_alignment": persona.get("viewpoint_alignment", ""),
+        "fengyu_view_ref": persona.get("fengyu_view_ref", ""),
     }
+    if divergent:
+        lineage["divergent_guard"] = "persona mode=divergent，publish_mode 强制 ready_for_click"
+    if route_id:
+        lineage["route_id"] = route_id
     (out_dir / "lineage.json").write_text(
         json.dumps(lineage, ensure_ascii=False, indent=2), encoding="utf-8"
     )

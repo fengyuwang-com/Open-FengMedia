@@ -1,3 +1,6 @@
+# ============ FengMedia 入库红线：只进代码、文本、配置 ============
+# 原则（AGENTS.md）：大体积纯素材留磁盘不入库；生成产物一律不入库。
+
 # Claude memory (personal conversations)
 .claude/memory/
 .claude/settings.local.json
@@ -15,39 +18,104 @@ build/
 Thumbs.db
 Desktop.ini
 
-# Feng-daily output
-feng-daily/output/
-
-# Pipeline output (generated videos, audio, images)
-pipeline/output/
-logs/
-
-# OS junk
+# OS junk / IDE
 .DS_Store
 *.swp
 *.swo
-
-# IDE
 .idea/
 .vscode/
 *.sublime-*
 
-# WebUI dependencies & build output
+# ---- 生成产物（管线/渲染/测试输出，正本在本地磁盘）----
+pipeline/output/
+logs/
+feng-daily/output/
+tools/vids/images/
+tools/vids/renders/
+tmp_imgtest/
+_tmp_user_cn.txt
+content/tmp/
+content/prompts/
+content/*.log
+audio/
+scratch/
+*.log
+
+# ---- 视频项目管线 sidecar（cards/ppt/qa/upload 生成物，正本在本地磁盘）----
+projects/**/cards/
+projects/**/ppt/
+projects/**/qa/
+projects/**/upload/
+# —— 例外：projects/<名>/.grandfather 是存量项目真门豁免标记（纯文本哨兵，可入库；
+#    注意放项目根：qa/ 整目录已忽略，哨兵放里面会被吞掉）——
+!projects/*/.grandfather
+
+# ---- 媒体二进制：一律不入库（视频/音频/大图/字体）----
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.flac
+*.aac
+*.ogg
+*.opus
+*.m4a
+*.ttf
+*.otf
+*.TTF
+*.otf
+*.psd
+*.zip
+*.7z
+*.rar
+
+# 图片默认不入库（生成配图/截图/抓帧）
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.ico
+
+# —— 白名单：skills 与 vendored 工具的功能性资产（代码的一部分）——
+!skills/**/*.png
+!skills/**/*.jpg
+!skills/**/*.jpeg
+!skills/**/*.webp
+!skills/**/*.gif
+!skills/**/*.woff
+!skills/**/*.woff2
+!skills/**/*.eot
+!webui/public/**/*.png
+!webui/public/**/*.jpg
+!webui/public/**/*.svg
+!tools/mediacrawler/webui/public/logos/**
+
+# ---- WebUI ----
 webui/node_modules/
 webui/dist/
+webui/tools/*/node_modules/
+webui/tools/*/report.json
+webui/tools/*/package-lock.json
+webui/tools/*/shots/
 
-# Media binaries（视频/大图/字体不入库，正本在本地磁盘）
+# ---- vendored 工具的文档图/示例媒体（不是代码）----
+tools/mediacrawler/docs/static/
+tools/social-auto-upload/media/
+tools/social-auto-upload/static/
 tools/social-auto-upload/videos/
-tools/social-auto-upload/media/show/
-audio/
-*.mp4
-*.mp3
-*.TTF
-*.ttf
 
-# Credentials & QR login secrets（登录凭据绝不入库）
+# ---- HyperFrames 示例素材（38M mp4/avatars）----
+skills/hyperframes-animation/examples/
+
+# ---- Credentials & QR login secrets（登录凭据绝不入库）----
 .env
 config/harness.local.json
+config/llm.local.json
 content/harness/control.json
 content/harness/jobs.json
 .qrcode_key.json
@@ -56,19 +124,33 @@ qrcode_key_last.txt
 *.baiduyun.uploading.cfg
 tools/social-auto-upload/biliup_*.txt
 
-# Logs
+# ---- Logs ----
 tools/social-auto-upload/logs/
 tools/social-auto-upload/*.log
 
-# HyperFrames 渲染中间产物（图片随 composition 复制，正本在 pipeline/output/<tid>/images）
-tools/vids/images/
+# ---- AI Feng 本地配置（含密钥，绝不入库）----
+ai-feng/config/settings.yaml
 
-# 技能库示例素材不入库（38M mp4/avatars），代码已在 skills/hyperframes-animation/
-skills/hyperframes-animation/examples/
-*.opus
+# ---- 本地工作区（计划/草稿/自动churn，不入库）----
+.zcode/
+content/topics.json
+content/suggest.md
+content/step0.log
 
-# HyperFrames 渲染临时 work 目录
-tools/vids/renders/
+# ---- 获客路线（数据 churn 不入库，schema.sql 入库）----
+content/leads/leads.db
+content/leads/leads.db-*
+content/leads/outbox/
+# W1 名单原始抓取（名单不入 git）
+content/leads/raw/
+# W1 清洗产出（名单不入 git）
+content/leads/cleaned/
+webui/server.pid
 
-# Prompt 工坊贴回留痕（运行时数据，只留在本机）
-content/prompts/
+# SoHigh 大语料库（几百MB级，只入库索引/脚本/统计）
+content/corpus/raw/
+content/leads/batch1_assignments.csv
+content/leads/outreach.csv
+
+# ---- 音乐家引擎目录（13G 权重/音源/venv/渲染产物不入库；自有代码在 tools/fengmusician/ 入库）----
+/fengmusician/

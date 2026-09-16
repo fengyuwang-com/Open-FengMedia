@@ -21,7 +21,7 @@ async def main():
         await page.wait_for_timeout(5000)
 
         # Upload a small video to get past the initial screen
-        test_vid = r"C~/Vids/VideoToEdit/05-神像与囚笼他退不了.mp4"
+        test_vid = r"~/Vids/VideoToEdit/05-神像与囚笼他退不了.mp4"
         await page.locator('input[type="file"]').first.set_input_files(test_vid)
         await page.wait_for_timeout(40000)
 

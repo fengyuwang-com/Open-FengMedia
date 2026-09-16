@@ -1,4 +1,4 @@
 @echo off
-cd /d "C~/FengMedia/feng-daily"
+cd /d "~/FengMedia/feng-daily"
 python feng-daily.py
 pause

@@ -17,11 +17,17 @@ RED_LINES = [
 TITLE_SENSITIVE = ["套现", "收割", "造假", "欺诈", "爆雷", "跑路"]
 
 
+# persona 文件可声明的元数据字段（key: value 行，与 ## 小节标题区分开）
+META_KEYS = ("mode", "viewpoint_alignment", "fengyu_view_ref")
+
+
 def load_persona(path: str | Path) -> dict:
-    """读 Persona MD，按 ## 分节提炼：语气/钩子库/口头禅/节奏/结尾库/禁用。"""
+    """读 Persona MD，按 ## 分节提炼：语气/钩子库/口头禅/节奏/结尾库/禁用。
+    另解析元数据行 `mode: divergent` / `viewpoint_alignment: ...` / `fengyu_view_ref: ...`。"""
     text = Path(path).read_text(encoding="utf-8")
     persona = {"name": Path(path).stem, "voice": "", "hooks": [],
-               "fillers": [], "outros": [], "banned": [], "rhythm": ""}
+               "fillers": [], "outros": [], "banned": [], "rhythm": "",
+               "mode": "", "viewpoint_alignment": "", "fengyu_view_ref": ""}
     cur = ""
     for ln in text.splitlines():
         s = ln.strip()
@@ -35,6 +41,10 @@ def load_persona(path: str | Path) -> dict:
             persona[cur].append(s[2:].strip())
         elif cur in ("voice", "rhythm") and s and not s.startswith(">"):
             persona[cur] += s
+        elif not s.startswith(("#", ">", "-")):
+            for k in META_KEYS:
+                if s.startswith(f"{k}:") and not persona.get(k):
+                    persona[k] = s.split(":", 1)[1].strip()
     return persona
 
 

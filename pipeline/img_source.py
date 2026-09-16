@@ -65,7 +65,25 @@ except ImportError:
     lazy_pinyin = None
 
 UA = "FengMedia/1.0 (contact: local research)"
-SEARCH_KING = r"C~/Search-King/scraper.py"
+
+
+def _locate_search_king() -> str:
+    """自动定位 Search-King（去硬编码）：环境变量 > 仓库并列目录 > D盘 > C盘。"""
+    import os
+    env = os.environ.get("SEARCH_KING", "").strip()
+    if env:
+        return env
+    here = Path(__file__).resolve()
+    for c in (here.parents[1] / "Search-King" / "scraper.py",
+              here.parents[2] / "Search-King" / "scraper.py",
+              Path("~/Search-King/scraper.py"),
+              Path(r"~/Search-King/scraper.py")):
+        if c.exists():
+            return str(c)
+    return r"~/Search-King/scraper.py"  # 最后兜底：给报错信息指路用
+
+
+SEARCH_KING = _locate_search_king()
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 
 ALLOWED_LICENSE_RE = re.compile(

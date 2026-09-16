@@ -28,7 +28,7 @@ FengInvest 跑完一个标的
 
 ```bash
 # 跑一个分析
-cd C~/FengInvest
+cd ~/FengInvest
 python tools/fenginvest.py screen <TICKER>
 # 看产出
 ls research/companies/<TICKER>-*/<YYYY-MM-DD>/

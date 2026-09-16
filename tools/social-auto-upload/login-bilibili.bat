@@ -5,7 +5,7 @@ echo  ============================================
 echo     B站登录 — 扫码一次，以后不用再登
 echo  ============================================
 echo.
-cd /d "C~/social-auto-upload"
+cd /d "~/social-auto-upload"
 call .venv\Scripts\activate.bat
 echo  1. 二维码会在这个窗口中显示
 echo  2. 如果显示不全，打开 qrcode.png 扫码

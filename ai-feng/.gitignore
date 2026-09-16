@@ -1,0 +1,9 @@
+data/raw/
+data/index*/
+data/chat-logs/
+data/gate.log
+config/settings.yaml
+assets/fewshot.json
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,23 @@
+paths:
+  # 示例占位：真地址只进 settings.yaml（已 gitignore）或环境变量；此处只示范相对写法
+  corpus_root: ../Private-AIExport
+  persona_constitution: assets/authorized/丰羽人格.md
+  index_dir: data/index
+  chat_logs: data/chat-logs
+retrieval:
+  top_k: 8
+  min_score: 0.35
+privacy:
+  reject_on_index: true
+  mask_on_output: true
+llm:
+  backend: stub            # stub | openai | llamacpp（openai=远程API，llamacpp=LM Studio 本机）
+  api_type: chat_completions  # chat_completions | responses | claude_messages（仅 backend=openai 时用）
+  base_url: ""             # 例：https://opencode.ai/zen/go/v1（claude_messages 可填 https://api.anthropic.com）
+  model: ""                # 例：mimo-v2.5
+  api_key: ""              # 填 sk-... 或 env:FENGYU_LLM_API_KEY；本文件是示例，真 key 只进 settings.yaml（已 gitignore）或浏览器 localStorage
+  max_tokens: 1024
+  extra_headers: {}        # 可选：网关自定义头，原样透传
+server:
+  host: 127.0.0.1
+  port: 23457   # WebUI 单入口缺省；旧独立端口已废，不再使用

@@ -11,8 +11,8 @@ cookie_dict = {c["name"]: c["value"] for c in COOKIE_LIST}
 COOKIES_PW = [{"name": c["name"], "value": c["value"], "domain": ".bilibili.com", "path": "/"} for c in COOKIE_LIST]
 csrf = cookie_dict.get("bili_jct", "")
 
-VIDEO = r"C~/Vids/VideoToEdit/05-神像与囚笼他退不了.mp4"
-COVER = r"C~/Vids/VideoToEdit/05-封面-押上全部声誉.jpg"
+VIDEO = r"~/Vids/VideoToEdit/05-神像与囚笼他退不了.mp4"
+COVER = r"~/Vids/VideoToEdit/05-封面-押上全部声誉.jpg"
 TITLE = "神像与囚笼——他退不了"
 DESC = "雷军自己说的两句话：2021\"押上全部声誉造车\"，2026\"被黑怕了睡不着觉\"。马云退得了因为阿里To B基本盘不靠马老师带货；库克不用退因为本来就没焊人设；马斯克越骂越巩固因为他签的是\"疯子契约\"。但雷军退不了——To C硬件+汽车，创始人IP就是销量起跑线。SU7省至少20亿广告费，锁单10万+。松\"雷哥\"→IP红利掉；不松→继续交税。他不是不想退，是退了小米汽车第一年就崩。"
 TAGS = "雷军,小米,创始人IP,造车,人设,商业分析,创业,企业管理,科技,品牌资产"

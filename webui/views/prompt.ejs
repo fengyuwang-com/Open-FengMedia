@@ -1,62 +1,96 @@
+<% var PZ = {
+  groups: { '选题': t('prompt.groupTopics'), '文案打磨': t('prompt.groupPolish'), 'PPT总结层': t('prompt.groupPpt'), '发布': t('prompt.groupPublish'), '运营': t('prompt.groupOps') },
+  copied: t('prompt.jsCopied'), btnCopyPrompt: t('prompt.btnCopyPrompt'),
+  checkOk: t('prompt.jsCheckOk'), checkFail: t('prompt.jsCheckFail'),
+  batchDone: t('prompt.jsBatchDone'), archived: t('prompt.jsArchived'),
+  historyEmpty: t('prompt.jsHistoryEmpty'), historyLoadFail: t('prompt.jsHistoryLoadFail'),
+  historyContentFail: t('prompt.jsHistoryContentFail'),
+  loadFail: t('common.loadFail')
+}; %>
 <div class="fm-wrap">
-  <h1 class="fm-page-title">Prompt 工坊</h1>
-  <p class="fm-page-sub">每个创作环节一个 Prompt：出 Prompt → 人贴到 DeepSeek/通义/Kimi 网页版 → 结果贴回 → 机器校验落盘。零 key，贴回 = 人审。</p>
+  <h1 class="fm-page-title"><%= t('prompt.title') %></h1>
+  <p class="fm-page-sub"><%= t('prompt.sub') %></p>
 
   <div class="fm-steps-ind">
-    <div class="si active" id="si1"><span class="n">1</span><span class="t">出 Prompt</span></div>
+    <div class="si active" id="si1"><span class="n">1</span><span class="t"><%= t('steps.buildPrompt') %></span></div>
     <div class="line"></div>
-    <div class="si" id="si2"><span class="n">2</span><span class="t">贴回校验</span></div>
+    <div class="si" id="si2"><span class="n">2</span><span class="t"><%= t('steps.checkback') %></span></div>
     <div class="line"></div>
-    <div class="si" id="si3"><span class="n">3</span><span class="t">落盘</span></div>
+    <div class="si" id="si3"><span class="n">3</span><span class="t"><%= t('steps.save') %></span></div>
   </div>
 
   <div class="pw-layout">
     <aside class="fm-card pw-side">
-      <div class="fm-section-label">任务清单</div>
+      <div class="fm-section-label"><%= t('prompt.taskList') %></div>
       <div id="pwTaskList"></div>
     </aside>
 
     <section class="pw-main">
+      <% /* ══ 第①步 · 选任务 + 填材料 ══ */ %>
       <div class="fm-card">
-        <div class="fm-section-label" id="pwTaskTitle">素材输入</div>
+        <div class="pw-step-head"><span class="pw-step-num">1</span><%= t('prompt.step1Title') %></div>
+        <div class="pw-input-label"><%= t('prompt.selectTask') %></div>
+        <select class="fm-input" id="pwTaskSel">
+          <option value=""><%= t('prompt.selectTaskPh') %></option>
+        </select>
         <p class="pw-desc" id="pwTaskDesc"></p>
         <div id="pwInputs"></div>
         <div id="pwVaultWrap" style="display:none">
-          <div class="fm-section-label">素材库文件（自媒体话题）</div>
+          <div class="fm-section-label"><%= t('prompt.vaultLabel') %></div>
           <div class="pw-vault-tools">
-            <button class="fm-btn sm" id="pwVaultAll" type="button">全选</button>
-            <button class="fm-btn sm ghost" id="pwVaultNone" type="button">清空</button>
+            <button class="fm-btn sm" id="pwVaultAll" type="button"><%= t('prompt.btnSelectAll') %></button>
+            <button class="fm-btn sm ghost" id="pwVaultNone" type="button"><%= t('prompt.btnClearAll') %></button>
             <span class="pw-jump-label" id="pwVaultNote"></span>
           </div>
           <div class="pw-vault" id="pwVault"></div>
-          <p class="pw-desc" style="margin-top:8px">出 Prompt 会把选中文件合并为素材；贴回时多篇之间用只含 --- 的行分隔。</p>
+          <p class="pw-desc" style="margin-top:8px"><%= t('prompt.vaultMergeNote') %></p>
         </div>
         <div id="pwProjectWrap" style="display:none;margin-top:14px">
-          <div class="fm-section-label">写入项目</div>
+          <div class="fm-section-label"><%= t('prompt.writeToProject') %></div>
           <select class="fm-input" id="pwProject"></select>
         </div>
-        <div style="margin-top:16px"><button class="fm-btn primary" id="pwBuild" type="button">出 Prompt</button></div>
-        <div id="pwPromptWrap" style="display:none;margin-top:16px">
-          <div class="fm-section-label">Prompt（复制 → 贴到在线模型）</div>
-          <textarea class="fm-textarea" id="pwPrompt" rows="12" readonly style="font-family:var(--font-mono);font-size:12.5px"></textarea>
-          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <button class="fm-btn sm" id="pwCopy" type="button">复制 Prompt</button>
-            <span class="pw-jump-label">打开在线模型：</span>
-            <a class="fm-btn sm" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a>
-            <a class="fm-btn sm" href="https://tongyi.aliyun.com/" target="_blank" rel="noopener">通义</a>
-            <a class="fm-btn sm" href="https://kimi.moonshot.cn/" target="_blank" rel="noopener">Kimi</a>
-            <a class="fm-btn sm" href="https://www.doubao.com/chat/" target="_blank" rel="noopener">豆包</a>
-          </div>
-        </div>
+        <div style="margin-top:16px"><button class="fm-btn primary" id="pwBuild" type="button"><%= t('prompt.btnBuild') %></button></div>
         <div class="fm-msg error" id="pwMsg1"></div>
       </div>
 
+      <% /* ══ 第②步 · 生成指令（复制贴跑 or AI 直跑）══ */ %>
+      <div class="fm-card pw-card-locked" id="pwCard2">
+        <div class="pw-step-head"><span class="pw-step-num">2</span><%= t('prompt.step2Title') %></div>
+        <div class="fm-section-label"><%= t('prompt.promptLabel') %></div>
+        <textarea class="fm-textarea" id="pwPrompt" rows="12" readonly style="font-family:var(--font-mono);font-size:12.5px" placeholder="<%= t('prompt.step2Ph') %>"></textarea>
+        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="fm-btn sm" id="pwCopy" type="button"><%= t('prompt.btnCopyPrompt') %></button>
+          <span class="pw-jump-label"><%= t('prompt.openModels') %></span>
+          <a class="fm-btn sm" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a>
+          <a class="fm-btn sm" href="https://tongyi.aliyun.com/" target="_blank" rel="noopener"><%= t('prompt.modelTongyi') %></a>
+          <a class="fm-btn sm" href="https://kimi.moonshot.cn/" target="_blank" rel="noopener">Kimi</a>
+          <a class="fm-btn sm" href="https://www.doubao.com/chat/" target="_blank" rel="noopener"><%= t('prompt.modelDoubao') %></a>
+        </div>
+        <div class="pw-direct-row">
+          <button class="fm-btn" id="pwDirect" type="button">🤖 <%= t('prompt.directBtn') %></button>
+          <label class="pw-direct-label"><%= t('prompt.labelRoute') %></label>
+          <select class="fm-input pw-direct-select" id="pwRouteSel">
+            <option value=""><%= t('prompt.routePh') %></option>
+          </select>
+          <span class="pw-direct-hint" id="pwDirectNoKey" style="display:none"><%= t('prompt.directNoKey') %>
+            <button class="fm-btn sm ghost" id="pwOpenSettings" type="button"><%= t('prompt.directOpenSettings') %></button>
+          </span>
+        </div>
+        <div class="fm-msg error" id="pwMsgD"></div>
+        <div class="fm-msg success" id="pwMsgDok"></div>
+      </div>
+
+      <% /* ══ 第③步 · 贴回 / 直跑产物 → 校验 → 落盘 ══ */ %>
       <div class="fm-card">
-        <div class="fm-section-label">贴回 AI 结果 → 机器校验 → 落盘</div>
-        <textarea class="fm-textarea" id="pwResult" rows="12" placeholder="粘贴在线模型产出的结果"></textarea>
+        <div class="pw-step-head"><span class="pw-step-num">3</span><%= t('prompt.step3Title') %></div>
+        <textarea class="fm-textarea" id="pwResult" rows="12" placeholder="<%= t('prompt.pastePlaceholder') %>"></textarea>
+        <div id="pwExtWrap" style="display:none;margin-top:12px">
+          <div class="pw-input-label"><%= t('prompt.extNameLabel') %></div>
+          <input class="fm-input" id="pwExtName" type="text" placeholder="<%= t('prompt.extNamePh') %>">
+        </div>
         <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-          <button class="fm-btn" id="pwCheck" type="button">贴回校验</button>
-          <button class="fm-btn primary" id="pwSave" type="button">落盘</button>
+          <button class="fm-btn" id="pwCheck" type="button"><%= t('prompt.btnCheck') %></button>
+          <button class="fm-btn primary" id="pwSave" type="button"><%= t('prompt.btnSave') %></button>
         </div>
         <div class="fm-msg error" id="pwMsg2"></div>
         <div class="fm-msg success" id="pwMsg2ok"></div>
@@ -64,8 +98,8 @@
       </div>
 
       <div class="fm-card">
-        <div class="fm-section-label">留痕（每次落盘自动存档）</div>
-        <div style="margin-bottom:10px"><button class="fm-btn sm" id="pwHistBtn" type="button">查看留痕</button></div>
+        <div class="fm-section-label"><%= t('prompt.historyLabel') %></div>
+        <div style="margin-bottom:10px"><button class="fm-btn sm" id="pwHistBtn" type="button"><%= t('prompt.btnViewHistory') %></button></div>
         <div class="pw-hist" id="pwHist"></div>
         <textarea class="fm-textarea" id="pwHistView" rows="8" readonly style="display:none;font-family:var(--font-mono);font-size:12px;margin-top:10px"></textarea>
         <div class="fm-msg error" id="pwMsg3"></div>
@@ -74,12 +108,30 @@
   </div>
 </div>
 <script>
+  var PZ = <%- JSON.stringify(PZ) %>;
+  PZ.taskLoadFail = <%- JSON.stringify(t('prompt.jsTaskLoadFail')) %>;
+  PZ.savedTo = <%- JSON.stringify(t('prompt.jsSavedTo')) %>;
+  PZ.historyOf = <%- JSON.stringify(t('prompt.jsHistoryOf')) %>;
+  PZ.savePathNote = <%- JSON.stringify(t('prompt.savePathNote')) %>;
+  PZ.optional = <%- JSON.stringify(t('prompt.optional')) %>;
+  PZ.vaultDirUnavailable = <%- JSON.stringify(t('prompt.vaultDirUnavailable')) %>;
+  PZ.vaultReadFail = <%- JSON.stringify(t('prompt.vaultReadFail')) %>;
+  PZ.noProjectOption = <%- JSON.stringify(t('prompt.noProjectOption')) %>;
+  PZ.routePh = <%- JSON.stringify(t('prompt.routePh')) %>;
+  PZ.directRunning = <%- JSON.stringify(t('prompt.directRunning')) %>;
+  PZ.directDone = <%- JSON.stringify(t('prompt.directDone')) %>;
+  PZ.directReview = <%- JSON.stringify(t('prompt.directReview')) %>;
+  PZ.directNoTopic = <%- JSON.stringify(t('prompt.directNoTopic')) %>;
+  PZ.directNoRoute = <%- JSON.stringify(t('prompt.directNoRoute')) %>;
+  PZ.jsDirectFail = <%- JSON.stringify(t('prompt.jsDirectFail')) %>;
+  PZ.jsExtSaved = <%- JSON.stringify(t('prompt.jsExtSaved')) %>;
 (function () {
   var TASKS = [], cur = null;
   var GROUPS = ['选题', '文案打磨', 'PPT总结层', '发布', '运营'];
   var LVCLASS = { 'P0': 'p0', 'P1': 'p1', 'P2': 'p2', '已上线': 'ok' };
 
   function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function showMsg(id, text) { var el = $(id); el.textContent = text; el.classList.add('show'); }
   function hideMsg(id) { $(id).classList.remove('show'); }
   function show(el) { if (el) el.style.display = ''; }
@@ -96,9 +148,30 @@
   fetch('/api/prompt/tasks').then(function (r) { return r.json(); }).then(function (d) {
     TASKS = d.tasks || [];
     renderList();
-    var first = TASKS.filter(function (t) { return t.output !== 'external'; })[0];
-    if (first) selectTask(first.id);
-  }).catch(function (e) { showMsg('pwMsg1', '任务清单加载失败：' + e.message); });
+    renderSelect();
+    if (TASKS[0]) selectTask(TASKS[0].id);
+  }).catch(function (e) { showMsg('pwMsg1', PZ.taskLoadFail + e.message); });
+
+  // ----- 任务下拉（渲染自 GET /api/prompt/tasks，不硬编码）-----
+  function renderSelect() {
+    var sel = $('pwTaskSel');
+    GROUPS.forEach(function (g) {
+      var items = TASKS.filter(function (t) { return t.group === g; });
+      if (!items.length) return;
+      var og = document.createElement('optgroup');
+      og.label = PZ.groups[g] || g;
+      items.forEach(function (t) {
+        var o = document.createElement('option');
+        o.value = t.id;
+        o.textContent = t.id + ' · ' + t.name;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    sel.addEventListener('change', function () {
+      if (sel.value) selectTask(sel.value);
+    });
+  }
 
   function renderList() {
     var box = $('pwTaskList');
@@ -108,22 +181,14 @@
       if (!items.length) return;
       var h = document.createElement('div');
       h.className = 'pw-group';
-      h.textContent = g;
+      h.textContent = PZ.groups[g] || g;
       box.appendChild(h);
       items.forEach(function (t) {
-        if (t.output === 'external') {
-          var a = document.createElement('a');
-          a.className = 'pw-task';
-          a.href = '/draft';
-          a.innerHTML = '<span class="pw-task-name">' + t.id + ' ' + t.name + '</span><span class="pw-lv ok">已上线</span>';
-          box.appendChild(a);
-          return;
-        }
         var b = document.createElement('button');
         b.className = 'pw-task';
         b.type = 'button';
         b.dataset.id = t.id;
-        b.innerHTML = '<span class="pw-task-name">' + t.id + ' ' + t.name + '</span><span class="pw-lv ' + (LVCLASS[t.level] || 'p2') + '">' + t.level + '</span>';
+        b.innerHTML = '<span class="pw-task-name">' + esc(t.id + ' ' + t.name) + '</span><span class="pw-lv ' + (LVCLASS[t.level] || 'p2') + '">' + t.level + '</span>';
         b.addEventListener('click', function () { selectTask(t.id); });
         box.appendChild(b);
       });
@@ -133,17 +198,17 @@
   function selectTask(id) {
     cur = TASKS.filter(function (t) { return t.id === id; })[0];
     if (!cur) return;
+    $('pwTaskSel').value = cur.id;
     document.querySelectorAll('.pw-task').forEach(function (el) {
       if (el.dataset && el.dataset.id) el.classList.toggle('active', el.dataset.id === id);
     });
-    $('pwTaskTitle').textContent = cur.id + ' ' + cur.name;
-    $('pwTaskDesc').textContent = cur.desc + (cur.savePath ? '（落盘：projects/<项目>/' + cur.savePath + '）' : '');
+    $('pwTaskDesc').textContent = cur.id + ' ' + cur.name + ' —— ' + cur.desc + (cur.savePath ? PZ.savePathNote.replace('{path}', cur.savePath) : '');
     var box = $('pwInputs');
     box.innerHTML = '';
     (cur.inputs || []).forEach(function (inp) {
       var lab = document.createElement('div');
       lab.className = 'pw-input-label';
-      lab.textContent = inp.label + (inp.required ? '' : '（可空）');
+      lab.textContent = inp.label + (inp.required ? '' : PZ.optional);
       var ta = document.createElement('textarea');
       ta.className = 'fm-textarea';
       ta.dataset.key = inp.key;
@@ -152,8 +217,8 @@
       box.appendChild(lab);
       box.appendChild(ta);
     });
-    hide($('pwPromptWrap'));
-    hideMsg('pwMsg1'); hideMsg('pwMsg2'); hideMsg('pwMsg2ok'); hideMsg('pwMsg3');
+    lockStep2();
+    hideMsg('pwMsg1'); hideMsg('pwMsg2'); hideMsg('pwMsg2ok'); hideMsg('pwMsg3'); hideMsg('pwMsgD'); hideMsg('pwMsgDok');
     $('pwIssues').innerHTML = '';
     $('pwResult').value = '';
     $('pwHist').innerHTML = '';
@@ -162,12 +227,14 @@
     else { hide($('pwVaultWrap')); }
     if (cur.output === 'project') { show($('pwProjectWrap')); loadProjects(); }
     else { hide($('pwProjectWrap')); }
+    if (cur.output === 'external') { show($('pwExtWrap')); }
+    else { hide($('pwExtWrap')); $('pwExtName').value = ''; }
     step(0, true);
   }
 
   function collectInputs() {
     var inputs = {};
-    if (cur.output === 'batch') {
+    if (cur && cur.output === 'batch') {
       inputs.files = Array.prototype.map.call(
         document.querySelectorAll('#pwVault input[type=checkbox]:checked'),
         function (c) { return c.dataset.name; });
@@ -185,7 +252,7 @@
     $('pwVaultNote').textContent = '';
     fetch('/api/prompt/vault').then(function (r) { return r.json(); }).then(function (d) {
       if (!d.exists) {
-        $('pwVaultNote').textContent = '素材库目录不可用：' + d.dir;
+        $('pwVaultNote').textContent = PZ.vaultDirUnavailable + d.dir;
         return;
       }
       (d.files || []).forEach(function (f) {
@@ -199,7 +266,7 @@
         lab.appendChild(sp);
         $('pwVault').appendChild(lab);
       });
-    }).catch(function (e) { $('pwVaultNote').textContent = '素材库读取失败：' + e.message; });
+    }).catch(function (e) { $('pwVaultNote').textContent = PZ.vaultReadFail + e.message; });
   }
   $('pwVaultAll').addEventListener('click', function () {
     document.querySelectorAll('#pwVault input[type=checkbox]').forEach(function (c) { c.checked = true; });
@@ -211,7 +278,7 @@
   // ----- 项目下拉 -----
   function loadProjects() {
     var sel = $('pwProject');
-    sel.innerHTML = '<option value="">仅留痕，不写入项目</option>';
+    sel.innerHTML = '<option value="">' + PZ.noProjectOption + '</option>';
     fetch('/api/projects').then(function (r) { return r.json(); }).then(function (d) {
       (d.projects || []).forEach(function (p) {
         var o = document.createElement('option');
@@ -222,20 +289,58 @@
     }).catch(function () { /* 列表失败不阻断 */ });
   }
 
-  // ----- 四件套 ①：出 Prompt -----
+  // ----- 第②步锁定态：未生成指令前压暗 -----
+  function lockStep2() {
+    $('pwCard2').classList.add('pw-card-locked');
+    $('pwPrompt').value = '';
+  }
+  function unlockStep2() {
+    $('pwCard2').classList.remove('pw-card-locked');
+  }
+
+  // ----- LLM 直跑可用性：读 GET /api/llm/config（只写不回显 key）-----
+  function refreshLLM() {
+    fetch('/api/llm/config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cfg) {
+      if (cfg.configured) { hide($('pwDirectNoKey')); $('pwDirect').disabled = false; }
+      else { show($('pwDirectNoKey')); $('pwDirect').disabled = true; }
+    }).catch(function () { /* 状态读不到不阻断贴回主流程 */ });
+  }
+  refreshLLM();
+
+  // ----- Route 下拉（渲染自 GET /api/llm/routes，不硬编码）-----
+  fetch('/api/llm/routes').then(function (r) { return r.json(); }).then(function (d) {
+    var sel = $('pwRouteSel');
+    (d.routes || []).forEach(function (rt) {
+      var o = document.createElement('option');
+      o.value = rt.id;
+      o.textContent = rt.id + ' · ' + rt.name;
+      sel.appendChild(o);
+    });
+  }).catch(function () { /* 无 route 不阻断 */ });
+
+  // ----- 第②步：出指令 -----
   $('pwBuild').addEventListener('click', async function () {
     var btn = this;
     btn.disabled = true;
-    hideMsg('pwMsg1'); hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
+    hideMsg('pwMsg1'); hideMsg('pwMsg2'); hideMsg('pwMsg2ok'); hideMsg('pwMsgD'); hideMsg('pwMsgDok');
     try {
-      var r = await fetch('/api/prompt/build', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: cur.id, inputs: collectInputs() })
-      });
-      var d = await r.json();
+      var r, d;
+      if (cur.output === 'external') {
+        // A1 选题→文案：走原 /prompt/generate 模板（≥20 字选题）
+        r = await fetch('/api/prompt/generate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: (collectInputs().TOPIC || '').trim() })
+        });
+      } else {
+        r = await fetch('/api/prompt/build', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task: cur.id, inputs: collectInputs() })
+        });
+      }
+      d = await r.json();
       if (!r.ok) throw new Error(d.error + '　' + (d.detail || ''));
       $('pwPrompt').value = d.prompt;
-      show($('pwPromptWrap'));
+      unlockStep2();
       $('pwPrompt').select();
       step(0, false);
       $('si2').classList.add('active');
@@ -251,21 +356,21 @@
     } else {
       document.execCommand('copy');
     }
-    this.textContent = '已复制 ✓';
+    this.textContent = PZ.copied;
     var b = this;
-    setTimeout(function () { b.textContent = '复制 Prompt'; }, 1500);
+    setTimeout(function () { b.textContent = PZ.btnCopyPrompt; }, 1500);
   });
 
   function showCheck(v) {
     $('pwIssues').innerHTML = '';
     hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
     if (v.ok) {
-      showMsg('pwMsg2ok', '✅ 校验通过：' + (v.reason || ''));
+      showMsg('pwMsg2ok', PZ.checkOk + (v.reason || ''));
       $('si2').classList.add('done');
       $('si3').classList.add('active');
       return;
     }
-    showMsg('pwMsg2', '🚫 ' + (v.reason || '校验不过'));
+    showMsg('pwMsg2', '🚫 ' + (v.reason || PZ.checkFail));
     var issues = v.issues || [];
     if (issues.length) {
       var ul = document.createElement('ul');
@@ -278,51 +383,105 @@
     }
   }
 
-  // ----- 四件套 ③：贴回校验 -----
+  // ----- 第③步：贴回校验（校验逻辑零改动，仍走 /api/prompt/check）-----
+  async function doCheck() {
+    hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
+    $('pwIssues').innerHTML = '';
+    var r = await fetch('/api/prompt/check', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task: cur.id, text: $('pwResult').value, inputs: collectInputs() })
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error + '　' + (d.detail || ''));
+    showCheck(d);
+  }
   $('pwCheck').addEventListener('click', async function () {
     var btn = this;
     btn.disabled = true;
-    hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
-    $('pwIssues').innerHTML = '';
-    try {
-      var r = await fetch('/api/prompt/check', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: cur.id, text: $('pwResult').value, inputs: collectInputs() })
-      });
-      var d = await r.json();
-      if (!r.ok) throw new Error(d.error + '　' + (d.detail || ''));
-      showCheck(d);
-    } catch (e) { showMsg('pwMsg2', e.message); }
+    try { await doCheck(); }
+    catch (e) { showMsg('pwMsg2', e.message); }
     finally { btn.disabled = false; }
   });
 
-  // ----- 四件套 ③：落盘 -----
+  // ----- 第②步次级按钮：让 AI 直跑（产物同样进第③步 check/save 链路）-----
+  $('pwDirect').addEventListener('click', async function () {
+    var btn = this;
+    hideMsg('pwMsgD'); hideMsg('pwMsgDok');
+    var ins = collectInputs();
+    var tt = String(ins.TOPIC || ins.TITLE || '').trim();
+    if (!tt) { showMsg('pwMsgD', PZ.directNoTopic); return; }
+    var rid = $('pwRouteSel').value;
+    if (!rid) { showMsg('pwMsgD', PZ.directNoRoute); return; }
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = PZ.directRunning;
+    try {
+      var r = await fetch('/api/llm/generate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topicTitle: tt, routeId: rid })
+      });
+      var d = await r.json();
+      if (!r.ok) {
+        if (/未配置/.test(String(d.error || ''))) { refreshLLM(); }
+        throw new Error((d.error || 'HTTP ' + r.status) + '　' + (d.detail || ''));
+      }
+      unlockStep2();
+      $('pwResult').value = d.text || '';
+      var okText = PZ.directDone;
+      if (d.needs_review) okText += '\n' + PZ.directReview + (d.banned_hits || []).join('、');
+      showMsg('pwMsgDok', okText);
+      step(1, true);
+      if (d.text) { await doCheck(); }
+    } catch (e) { showMsg('pwMsgD', PZ.jsDirectFail + e.message); }
+    finally { btn.textContent = old; refreshLLM(); }
+  });
+
+  // 「去设置」链接：开全站 ⚙️ 弹窗（layout.ejs 提供 fmOpenSettings）
+  $('pwOpenSettings').addEventListener('click', function () {
+    if (window.fmOpenSettings) window.fmOpenSettings();
+  });
+
+  // ----- 第③步：落盘（红线零改动：ready_for_click / 真门校验都在后端）-----
   $('pwSave').addEventListener('click', async function () {
     var btn = this;
     btn.disabled = true;
     hideMsg('pwMsg2'); hideMsg('pwMsg2ok');
     $('pwIssues').innerHTML = '';
     try {
-      var project = cur.output === 'project' ? $('pwProject').value : '';
-      var r = await fetch('/api/prompt/save', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: cur.id, text: $('pwResult').value, inputs: collectInputs(), project: project })
-      });
-      var d = await r.json();
-      if (!r.ok) {
-        var issues = (d.detail || '').split('\n').filter(function (s) { return s; });
-        showCheck({ ok: false, reason: d.error, issues: issues });
-        throw new Error('');
-      }
-      if (cur.output === 'batch' && d.results) {
-        var lines = d.results.map(function (p) {
-          return (p.ok ? '✅ ' : '🚫 ') + '《' + p.title + '》 → ' + p.project + '（' + p.reason + '）';
+      var r, d;
+      if (cur.output === 'external') {
+        r = await fetch('/api/prompt/submit', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ script: $('pwResult').value, project_name: $('pwExtName').value.trim() })
         });
-        showMsg('pwMsg2ok', '✅ 批量立项完成：\n' + lines.join('\n'));
-      } else if (d.saved) {
-        showMsg('pwMsg2ok', '✅ 已写入 ' + d.saved + (d.history ? '\n留痕：' + d.history : ''));
+        d = await r.json();
+        if (!r.ok) {
+          showCheck({ ok: false, reason: d.error, issues: (d.detail || '').split('\n').filter(function (s) { return s; }) });
+          throw new Error('');
+        }
+        showMsg('pwMsg2ok', PZ.jsExtSaved.replace('{project}', d.project).replace('{check}', d.check || ''));
       } else {
-        showMsg('pwMsg2ok', '✅ 校验过门，留痕已存：' + (d.history || 'content/prompts/') + (d.note ? '（' + d.note + '）' : ''));
+        var project = cur.output === 'project' ? $('pwProject').value : '';
+        r = await fetch('/api/prompt/save', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task: cur.id, text: $('pwResult').value, inputs: collectInputs(), project: project })
+        });
+        d = await r.json();
+        if (!r.ok) {
+          var issues = (d.detail || '').split('\n').filter(function (s) { return s; });
+          showCheck({ ok: false, reason: d.error, issues: issues });
+          throw new Error('');
+        }
+        if (cur.output === 'batch' && d.results) {
+          var lines = d.results.map(function (p) {
+            return (p.ok ? '✅ ' : '🚫 ') + '《' + p.title + '》 → ' + p.project + '（' + p.reason + '）';
+          });
+          showMsg('pwMsg2ok', PZ.batchDone + lines.join('\n'));
+        } else if (d.saved) {
+          showMsg('pwMsg2ok', PZ.savedTo.replace('{path}', d.saved) + (d.history ? PZ.historyOf.replace('{path}', d.history) : ''));
+        } else {
+          showMsg('pwMsg2ok', PZ.archived + (d.history || 'content/prompts/') + (d.note ? '（' + d.note + '）' : ''));
+        }
       }
       $('si2').classList.add('done');
       $('si3').classList.add('done');
@@ -330,7 +489,7 @@
     finally { btn.disabled = false; }
   });
 
-  // ----- 四件套 ④：留痕 -----
+  // ----- 留痕 -----
   $('pwHistBtn').addEventListener('click', async function () {
     hideMsg('pwMsg3');
     $('pwHist').innerHTML = '';
@@ -338,19 +497,19 @@
     try {
       var r = await fetch('/api/prompt/history/' + cur.slug);
       var d = await r.json();
-      if (!r.ok) throw new Error(d.error || '留痕读取失败');
+      if (!r.ok) throw new Error(d.error || PZ.historyLoadFail);
       var items = d.items || [];
       if (!items.length) {
-        $('pwHist').innerHTML = '<div class="pw-hist-empty">还没有留痕——落盘一次就会出现在这里。</div>';
+        $('pwHist').innerHTML = '<div class="pw-hist-empty">' + PZ.historyEmpty + '</div>';
         return;
       }
       items.forEach(function (it) {
         var el = document.createElement('div');
         el.className = 'pw-hist-item';
-        el.innerHTML = '<span>' + it.file + '</span><span>' + it.time.slice(0, 19).replace('T', ' ') + ' · ' + it.size + ' B</span>';
+        el.innerHTML = '<span>' + esc(it.file) + '</span><span>' + it.time.slice(0, 19).replace('T', ' ') + ' · ' + it.size + ' B</span>';
         el.addEventListener('click', async function () {
           var r2 = await fetch('/api/prompt/history/' + cur.slug + '/' + encodeURIComponent(it.file));
-          if (!r2.ok) { showMsg('pwMsg3', '留痕内容读取失败'); return; }
+          if (!r2.ok) { showMsg('pwMsg3', PZ.historyContentFail); return; }
           var view = $('pwHistView');
           view.value = await r2.text();
           show(view);

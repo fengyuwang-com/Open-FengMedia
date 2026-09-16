@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 title B站登录 - 扫码登录
-cd /d "C~/social-auto-upload"
+cd /d "~/social-auto-upload"
 
 echo.
 echo  ============================================

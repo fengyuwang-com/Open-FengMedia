@@ -8,8 +8,8 @@ ACCOUNT_FILE = Path.home() / ".social-auto-upload" / "accounts" / "bilibili" / "
 COOKIE_LIST = json.loads(ACCOUNT_FILE.read_text(encoding="utf-8"))["cookie_info"]["cookies"]
 cookie_dict = {c["name"]: c["value"] for c in COOKIE_LIST}
 
-VIDEO = r"C~/Vids/VideoToEdit/02-穿啥都被骂雷军没衣服穿了.mp4"
-COVER = r"C~/Vids/VideoToEdit/02-封面-穿啥都被骂.jpg"
+VIDEO = r"~/Vids/VideoToEdit/02-穿啥都被骂雷军没衣服穿了.mp4"
+COVER = r"~/Vids/VideoToEdit/02-封面-穿啥都被骂.jpg"
 
 def upload_cover_api(image_path, csrf, cookiedict):
     """Upload cover via API, return URL"""

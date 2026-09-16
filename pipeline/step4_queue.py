@@ -39,6 +39,10 @@ def main(tid: str):
     if meta.get("needs_review"):
         print("[HOLD] ⚠️ 敏感题 needs_review=true，已停止自动登记。等人工审核后重跑。")
         sys.exit(3)
+    # B1: divergent 稿安全闸——ready_for_click 只登记停点，绝不自动进上传链
+    if meta.get("publish_mode") == "ready_for_click":
+        print("[HOLD] ⚠️ publish_mode=ready_for_click（人工点击闸），已停止自动登记。等人工确认后重跑。")
+        sys.exit(3)
 
     title = meta.get("title", tid)
     cover = _ensure_cover(d, title)
@@ -72,7 +76,7 @@ def main(tid: str):
 
     # 2) queue README 登记
     q = QUEUE_README.read_text(encoding="utf-8")
-    queue_status = "🟢 已排程（A线自动）" if publish_mode == "auto" else "🟡 待丰林点发布"
+    queue_status = "🟢 已排程（A线自动）" if publish_mode == "auto" else "🟡 待丰羽点发布"
     row = f"| A-{tid} | {title} | pipeline/output/{tid}/final.mp4 | {cover.name if cover else '自动生成'} | — | {queue_status} |"
     if f"A-{tid} " not in q and f"| A-{tid} |" not in q:
         # 插在表格最后一行后
@@ -179,7 +183,7 @@ def main_project(pid: str):
 
     # 2) queue README 登记
     q = QUEUE_README.read_text(encoding="utf-8")
-    row = f"| P-{pid} | {title} | projects/{pid}/final.mp4 | {cover.name if cover.exists() else '自动生成'} | — | 🟡 待丰林点发布 |"
+    row = f"| P-{pid} | {title} | projects/{pid}/final.mp4 | {cover.name if cover.exists() else '自动生成'} | — | 🟡 待丰羽点发布 |"
     if f"| P-{pid} |" not in q:
         lines = q.splitlines()
         last_table = max(i for i, ln in enumerate(lines) if ln.startswith("|"))

@@ -5,7 +5,7 @@ import asyncio, json, base64, requests
 from pathlib import Path
 
 ACCOUNT_FILE = Path.home() / ".social-auto-upload" / "accounts" / "bilibili" / "fengyuwang.json"
-COVER = r"C~/Vids/VideoToEdit/01-封面-为什么总被骂？.jpg"
+COVER = r"~/Vids/VideoToEdit/01-封面-为什么总被骂？.jpg"
 
 cookies = json.loads(ACCOUNT_FILE.read_text(encoding="utf-8"))["cookie_info"]["cookies"]
 cookie_dict = {}

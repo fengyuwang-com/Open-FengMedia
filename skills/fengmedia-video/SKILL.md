@@ -1,11 +1,11 @@
 ---
 name: fengmedia-video
-description: FengMedia 项目制视频工厂。当用户要"做视频/出一条视频/把话题做成视频/文案+PPT+成片/视频项目"时使用。一个视频=一个项目文件夹（文案+PPT+配音+字幕+成片+QA 全在内），文案按丰林人设两文档写，PPT 用 guizang-ppt-skill（瑞士风安全橙），TTS 用 edge-tts 词级时间戳，渲染走 HyperFrames，最后按人设规则自动评审 + 抽帧验收。
+description: FengMedia 项目制视频工厂。当用户要"做视频/出一条视频/把话题做成视频/文案+PPT+成片/视频项目"时使用。一个视频=一个项目文件夹（文案+PPT+配音+字幕+成片+QA 全在内），文案按丰羽人设三模式（默认客观）写，PPT 用 guizang-ppt-skill（瑞士风安全橙），TTS 用 edge-tts 词级时间戳，渲染走 HyperFrames，最后按人设规则自动评审 + 抽帧验收。
 ---
 
 # fengmedia-video · 项目制视频工厂
 
-正本：`C~/FengMedia/skills/fengmedia-video/`（AGENTS.md 全代码铁律：代码/技能必须住在项目里）。
+正本：`~/FengMedia/skills/fengmedia-video/`（AGENTS.md 全代码铁律：代码/技能必须住在项目里）。
 执行脚本：`pipeline/make_project.py`（v2）、`pipeline/shoot_slides.py`。
 
 ## 铁律（先读）
@@ -28,10 +28,15 @@ python pipeline/make_project.py <项目名> all
 ```
 
 - 文案.md 段内元数据（都是 `>` 开头不进口播）：`> 卡:` 一句论点、`> 卡点:` 点1；点2；点3、`> 水印:` 单字、`> 图:` photo_db 关键词（宁缺勿错配）。
+- 人审真门（2026-09-09 W4 焊死）：文案想进管线必须过 `validateScript`——`# 标题` + `> 来源:` + `##`≥2 节 + 首节 `| 开场` + 末节 `| 收尾` + `> 自反方:` + 口播正文≥900 字；WebUI `PUT /projects/:name/script` 保存即回 gate 状态，`POST run` 触发 tts/cards/slides/render 前强制过门，不过直接拒绝启动。存量老文案缺 `> 自反方:` 行的，新门禁下 run 即拦（批量补或 grandfather 豁免待定）。
+- 渲染分流（2026-09-09）：段首 `> kind: talk|aivideo|ppt` 或行首 `[talk]/[aivideo]/[ppt]` 即切换本段 kind，不写一律 ppt（老脚本零改动兼容）；`step3b_hypeframe.py` 按段输出 `<div class="clip" data-kind=...>` + `kind_manifest.json`（talk/aivideo 段起止清单，字幕轨不动，后期按此替换画面）。
+- 溯源 lineage（Harness 规范 §2）：step1 落 `lineage.json`（event/source_assets/matching_reason/new_claims/privacy_check/publish_mode auto|ready_for_click）；人设边界命中 → needs_review + publish_mode=ready_for_click，step4 拒绝自动登记（exit 3 等人工）。
 - 渲染双模式：有 `cards/slides/video/slide_XX.png`（=段数+2 张）自动走 v6 幻灯模式（幻灯占上部+墨色字幕带+整句字幕）；否则回退 v5 卡片模式。
 - 成片 = HyperFrames 渲染 + voice.mp3 mux（`-c:v copy -c:a aac -shortest`）。
 
-## 文案系统（丰林人设，规则运行时读自 docs/01-人设/）
+## 文案系统（丰羽人设，规则运行时读自 docs/01-人设/ + content/personas/ + content/quotes.md）
+
+- **人设是宪法、语录库是快照**（2026-09-09 W1 独立）：`content/personas/objective.md（默认）+ calm.md + raging.md` 定钩子/口头禅/结尾/禁用词（`pipeline/lib/persona.py`：load_persona/check_boundary/apply_flavor，六条红线）；`content/quotes.md` 存钩子-客观/冷静/暴躁、口头禅、结尾、类比 12 条快照，step1 运行期 `load_quotes()` 按 `##` 分组读入，类比按"前缀匹配类比"取。改风格只改 quotes.md，不动人设。
 
 - **论证层不玩梗**：claim 必须有出处（`> 来源:` 指 vault 文件）；**翻译层玩梗**；每条硬核结论后跟低认知类比，**类比不许比 claim 长**（`review` 阶段自动查）。
 - 结构：钩子（第二人称/疑问）→ 2-4 刀递进（每刀=一个老话/一个 claim/一个类比）→ 收尾（互动号召"评论区挑一句"）。
@@ -62,12 +67,17 @@ python pipeline/make_project.py <项目名> all
 >
 > 全流程一条命令：`python pipeline/run_all.py --project <项目名>`（2026-09-06 并轨后，
 > 自动串 tts→cards→slides→render→**poster→package**→review + step8 归集；`--publish` 才走 B 站登记）。
+> 每日链默认含回流嵌入（2026-09-09 焊死）：`run_all.py` 默认链与 `--full` 链均已含
+> `step6_feedback.py`（B站播放/评论→topics.json 权重）+ `step7_embed.py`（fengyuwang.com 嵌入），
+> 回流/嵌入自己扫全量、无需 tid，发完即有回音。
 > **v9 顺手产出**：poster 阶段出三尺寸海报（16:9/9:16/1:1，pipeline/poster.py，vmin 一版缩放，
 > 副题取开场第一个完整句防断半句）；package 阶段出项目本地上传包 `projects/<项目>/upload/`
 > （标题/简介 280 字/标签/三封面）。**"要不要上传"是点头动作**：`step4_queue.py --project <名>`，
 > 管线永不代签。
 
-## 语音链（v8 定档，2026-09-06）
+## 语音链（v8 定档，2026-09-06；本地探测 2026-09-09）
+
+- **默认 edge-tts 晓晓**（`zh-CN-XiaoxiaoNeural`，+8% 口播感，Yunxi 回落）；**本地 IndexTTS-2 探测已写、默认关闭**：`FENGMEDIA_LOCAL_TTS=1` 且 `~/IndexTTS` + `~/local-tts/feng_local_tts.py` 都在才走本地（voice_07 默认音色，2026-09-09 已批准），失败自动回落 edge-tts。默认关的原因：8G 显存一次只跑一个大模型，开前确认无其他 GPU 任务在跑。
 
 - **逐句合成在 synth_section()**：每句独立 edge-tts 请求（随机 rate/pitch）→ ffmpeg 解码 24k mono WAV
   → `_trim_tail()` 截尾静音（edge-tts 每段自带 ~0.6s 尾静音，不截会累计超时 30s+）
@@ -112,5 +122,6 @@ python pipeline/make_project.py <项目名> all
 ## 待接（入 todo，路线图见 docs/09-开源生态/03-AI视频生态调研.md）
 
 第一跳（零硬件门槛）：~~deck 场景化~~、~~声音三件套~~、~~字幕峰值词~~、~~PPT 总结层+字号~~、~~公版配图~~ —— v7 已全部落地（2026-09-06，评审 8 项 PASS，待用户验收）。剩余：guizang 上游新版字号对比。第三跳（等 GPU）：GPT-SoVITS / CosyVoice2 / IndexTTS2 配音、FLUX 生图、ACE-Step 自制 BGM。配图方法论：Wikimedia Commons 公版（API 免 key 已打通）+ Search King 免费图源（`scraper.py "关键词" --free -n 20 --download -o 目录`，Unsplash/Pixabay/Burst 实测可用）。
+第二跳事实锚（2026-09-09）：vault 盘不在本机时回落 `assets/authorized/site_essays/` 44 篇授权文章（step1 LOCAL_ESSAYS），事实锚不断。
 
 **guizang 上游跟进**：上游 `op7418/guizang-ppt-skill` 活跃（25.7k★，2026-08-07 仍有 push，未归档）——定期拉新版对比，重点看**字号体系/小字下限**是否改进（本地版小字在小屏不可读，用户已点名）；上游改不动就重写本地模板字号体系（视频专用大字版）。

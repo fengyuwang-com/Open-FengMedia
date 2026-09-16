@@ -1,0 +1,13 @@
+<div class="fm-wrap" style="max-width:560px;margin:0 auto">
+  <div class="fm-card fm-center-card" style="text-align:center;padding:48px 32px">
+    <div class="fm-err-rose">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <h1 class="fm-page-title" style="text-align:center"><%= t('error.title') %></h1>
+    <p class="fm-page-sub" style="text-align:center"><%= (typeof message !== 'undefined' && message) ? message : t('error.fallback') %></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+      <a class="fm-btn primary" href="/projects"><%= t('error.btnCockpit') %></a>
+      <a class="fm-btn" href="/"><%= t('error.btnHome') %></a>
+    </div>
+  </div>
+</div>

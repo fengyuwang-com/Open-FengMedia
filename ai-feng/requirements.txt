@@ -1,0 +1,17 @@
+# P0：仅无模型依赖（零成本红线：不引入任何云 SDK）
+fastapi>=0.110
+uvicorn>=0.29
+pyyaml>=6.0
+pytest>=8.0
+
+# P1（2026-09-09 真机验证组合，锁死防复发：chromadb 1.5.9 RustBindings 在 Win 下
+# 新建集合即 access violation，库内已绕行 get-only；升级前先在临时目录验证建集合；
+# 2026-09-09 夜实测：numpy 2.5.3 + torch 2.14.0+cpu + st 6.0.1 + onnxruntime 1.29.0 全量索引通过）
+chromadb==1.5.9
+sentence-transformers>=3.0
+torch>=2.4
+numpy>=1.24
+onnxruntime>=1.20
+
+# P2 追加（接 Qwen 时取消注释）
+# llama-cpp-python

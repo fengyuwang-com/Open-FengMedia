@@ -1,45 +1,48 @@
 <section class="page-header">
-  <h1>📅 内容日历</h1>
-  <p class="muted">已发布 + 待发布队列，一屏掌握节奏</p>
+  <h1>📅 <%= t('calendar.title') %></h1>
+  <p class="muted"><%= t('calendar.sub') %></p>
 </section>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px">
   <div class="stat-tile">
     <div class="stat-value" style="color:var(--green)"><%= stats.published %></div>
-    <div class="stat-label">已发布</div>
+    <div class="stat-label"><%= t('calendar.statPublished') %></div>
   </div>
   <div class="stat-tile">
     <div class="stat-value" style="color:var(--yellow)"><%= stats.queued %></div>
-    <div class="stat-label">待发布</div>
+    <div class="stat-label"><%= t('calendar.statPending') %></div>
   </div>
   <div class="stat-tile">
     <div class="stat-value" style="color:var(--primary)"><%= stats.rendered %></div>
-    <div class="stat-label">已成片</div>
+    <div class="stat-label"><%= t('calendar.statRendered') %></div>
   </div>
   <div class="stat-tile">
     <div class="stat-value"><%= stats.total %></div>
-    <div class="stat-label">总视频</div>
+    <div class="stat-label"><%= t('calendar.statTotal') %></div>
   </div>
 </div>
 
 <% if (items.length === 0) { %>
 <div class="card" style="text-align:center;padding:3rem">
-  <p style="font-size:1.2rem;color:var(--text-muted)">📅 还没有内容</p>
-  <p style="margin-top:0.5rem;color:var(--text-muted)">运行 <code>python pipeline/run_all.py</code> 开始</p>
+  <p style="font-size:1.2rem;color:var(--text-muted)"><%= t('calendar.emptyTitle') %></p>
+  <p style="margin-top:0.5rem;color:var(--text-muted)"><%= t('calendar.emptyHint') %></p>
 </div>
 <% } else { %>
 
 <div class="card">
+<div class="table-scroll">
 <table class="table" style="width:100%">
   <thead>
     <tr>
-      <th style="width:100px">ID</th>
-      <th>标题</th>
-      <th style="width:90px">阶段</th>
-      <th style="width:70px">时长</th>
-      <th style="width:70px">图片</th>
-      <th style="width:100px">生成时间</th>
-      <th style="width:100px">发布时间</th>
+      <th style="width:100px"><%= t('calendar.thId') %></th>
+      <th><%= t('calendar.thTitle') %></th>
+      <th style="width:90px"><%= t('calendar.thStage') %></th>
+      <th style="width:150px"><%= t('calendar.thBv') %></th>
+      <th style="width:70px"><%= t('calendar.thDuration') %></th>
+      <th style="width:70px"><%= t('calendar.thImages') %></th>
+      <th style="width:100px"><%= t('calendar.thGeneratedAt') %></th>
+      <th style="width:100px"><%= t('calendar.thPublishedAt') %></th>
+      <th style="width:120px"><%= t('calendar.thReceipt') %></th>
     </tr>
   </thead>
   <tbody>
@@ -49,28 +52,67 @@
       <td style="max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= item.title %></td>
       <td>
         <span class="badge badge-<%= item.stage === 'published' ? 'green' : item.stage === 'queued' ? 'yellow' : 'gray' %>">
-          <%= item.stage %>
+          <%= item.stageName || item.stage %>
         </span>
+      </td>
+      <td style="font-size:0.85rem">
+        <% if (item.bvid) { %>
+          <a href="https://www.bilibili.com/video/<%= item.bvid %>" target="_blank" rel="noopener"><%= item.bvid %></a>
+        <% } else { %>—<% } %>
       </td>
       <td><%= item.duration %></td>
       <td><%= item.images > 0 ? '🖼️ ' + item.images : '—' %></td>
       <td class="text-muted" style="font-size:0.85rem"><%= item.generatedAt %></td>
       <td class="text-muted" style="font-size:0.85rem"><%= item.publishedAt %></td>
+      <td style="font-size:0.8rem">
+        <form class="receipt-form" data-id="<%= item.id %>" style="display:flex;gap:4px">
+          <input name="bvid" placeholder="BV…" value="<%= item.bvid || '' %>" style="width:110px" aria-label="<%= t('calendar.receiptBvAria') %>">
+          <input name="published_at" placeholder="YYYY-MM-DD" style="width:100px" aria-label="<%= t('calendar.receiptDateAria') %>">
+          <button type="submit" title="<%= t('calendar.receiptBtnTitle') %>"><%= t('calendar.receiptBtn') %></button>
+        </form>
+      </td>
     </tr>
   <% } %>
   </tbody>
 </table>
 </div>
+</div>
 
 <div class="card" style="margin-top:1rem">
-  <h2 style="font-size:1rem;margin-bottom:0.5rem">📊 发布节奏</h2>
+  <h2 style="font-size:1rem;margin-bottom:0.5rem"><%= t('calendar.rhythmTitle') %></h2>
   <p class="muted" style="font-size:0.85rem">
     <% if (stats.published > 0 && stats.daysSpan > 0) { %>
-      平均每 <%= (stats.daysSpan / stats.published).toFixed(1) %> 天一条 ·
-      最近 <%= Math.min(stats.published, 7) %> 条已发
+      <%= t('calendar.rhythmAvg').replace('{days}', (stats.daysSpan / stats.published).toFixed(1)).replace('{n}', String(Math.min(stats.published, 7))) %>
     <% } else { %>
-      发布首条后开始计算节奏
+      <%= t('calendar.rhythmEmpty') %>
     <% } %>
   </p>
 </div>
 <% } %>
+
+<script>
+  var I18N = {
+    receiptFail: <%- JSON.stringify(t('calendar.jsReceiptFail')) %>,
+    unknownError: <%- JSON.stringify(t('calendar.jsUnknownError')) %>
+  };
+(function () {
+  document.querySelectorAll('.receipt-form').forEach(function (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = form.getAttribute('data-id');
+      var bvid = form.bvid.value.trim();
+      var published_at = form.published_at.value.trim() || new Date().toISOString().slice(0, 10);
+      fetch('/api/publish-receipt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id, bvid: bvid, published_at: published_at })
+      }).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+      }).then(function (x) {
+        if (!x.ok) { alert(I18N.receiptFail + (x.j.error || I18N.unknownError)); return; }
+        location.reload();
+      }).catch(function (e) { alert(I18N.receiptFail + e.message); });
+    });
+  });
+})();
+</script>

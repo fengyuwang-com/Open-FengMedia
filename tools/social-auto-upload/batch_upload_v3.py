@@ -5,7 +5,7 @@ import asyncio, json
 from pathlib import Path
 
 ACCOUNT_FILE = Path.home() / ".social-auto-upload" / "accounts" / "bilibili" / "fengyuwang.json"
-DATA_FILE = Path("C:~/social-auto-upload/upload_data.json")
+DATA_FILE = Path("~/social-auto-upload/upload_data.json")
 COOKIE_LIST = json.loads(ACCOUNT_FILE.read_text(encoding="utf-8"))["cookie_info"]["cookies"]
 VIDEOS = json.loads(DATA_FILE.read_text(encoding="utf-8"))["videos"]
 

@@ -90,14 +90,39 @@ def search_pexels(keyword: str) -> str | None:
     return None
 
 
+def _pick_query(text: str) -> str:
+    """从正文挑搜图关键词：命中 KW_MAP 用英文，否则取前 15 字去标点。"""
+    hits = [en for zh, en in KW_MAP.items() if zh in text]
+    if hits:
+        return " ".join(hits[:2])
+    clean = re.sub(r"[，。！？、；：\"“”‘’（）()【】\[\]\s]", "", text)
+    return clean[:15] or "business"
+
+
 def download_bg(text: str, save_path: Path, index: int = 0) -> bool:
-    """下载背景照片: 按关键词匹配商务摄影图。"""
+    """下载背景照片: photo_db → img_source(开源/公用实拍) → Picsum 随机兜底。"""
     # 按关键词匹配
     try:
         sys.path.insert(0, str(LIB))
         from photo_db import download_photo
         if download_photo(text, save_path, index):
             return True
+    except Exception:
+        pass
+
+    # 开源实拍：Wikimedia Commons / Search King 免费图源（AGENTS 素材纪律：有开源用开源）
+    # n=1 时 Wikimedia 命中即返回，不会触发 Search King 120s 兜底；失败一律落到 Picsum
+    try:
+        sys.path.insert(0, str(BASE / "pipeline"))
+        from img_source import fetch_images
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="sk_") as tmp:
+            items = fetch_images(_pick_query(text), Path(tmp), n=1)
+            if items:
+                data = Path(items[0]["file"]).read_bytes()
+                if len(data) > 10000:
+                    save_path.write_bytes(data)
+                    return True
     except Exception:
         pass
 

@@ -101,7 +101,7 @@ const TASKS: TaskDef[] = [
   },
   // ---- C. PPT 总结层 ----
   {
-    id: 'C1', slug: 'deck_copy', name: 'deck 总结层 JSON', group: 'PPT总结层', level: 'P0',
+    id: 'P1', slug: 'deck_copy', name: 'deck 总结层 JSON', group: 'PPT总结层', level: 'P0',
     desc: '文案 → 7 页 deck 总结层 JSON（43 键 + tiles 5 键，对齐 _gen5decks.py；总结层禁止照抄口播）',
     output: 'project', savePath: 'ppt/deck_copy.json',
     inputs: [
@@ -110,7 +110,7 @@ const TASKS: TaskDef[] = [
     ],
   },
   {
-    id: 'C2', slug: 'cover_word', name: '封面大词候选', group: 'PPT总结层', level: 'P1',
+    id: 'P2', slug: 'cover_word', name: '封面大词候选', group: 'PPT总结层', level: 'P1',
     desc: '3 个 ≤8 字封面大词 + ≤15 字理由',
     output: 'history',
     inputs: [
@@ -119,7 +119,7 @@ const TASKS: TaskDef[] = [
     ],
   },
   {
-    id: 'C3', slug: 'image_keywords', name: '配图关键词', group: 'PPT总结层', level: 'P1',
+    id: 'P3', slug: 'image_keywords', name: '配图关键词', group: 'PPT总结层', level: 'P1',
     desc: 'S01~S07 每页 1~2 个 Wikimedia Commons 搜索词（具体名词优先）',
     output: 'history',
     inputs: [{ key: 'SCRIPT', label: '文案全文', placeholder: '粘贴整份文案.md', required: true, big: true }],
@@ -189,7 +189,7 @@ const TASKS: TaskDef[] = [
   // ---- E. 运营层 ----
   {
     id: 'E1', slug: 'comment_reply', name: '评论区精选回复', group: '运营', level: 'P2',
-    desc: '丰林口吻回复 ≥3 条，每条 ≤50 字：直接、不讨好、怼事不怼人',
+    desc: '丰羽口吻回复 ≥3 条，每条 ≤50 字：直接、不讨好、怼事不怼人',
     output: 'history',
     inputs: [{ key: 'COMMENTS', label: '评论列表（每行一条）', placeholder: '逐行粘贴要回的评论', required: true, big: true }],
   },
@@ -213,8 +213,9 @@ const TASKS: TaskDef[] = [
   },
 ];
 
-// VAULT 批量素材根目录（与 pipeline/step1_script.py 同源）
-const VAULT_TOPICS = 'C~~~/FengDrive/<sync-disk>\\FengVault\\创业\\自媒体话题';
+// VAULT 批量素材根目录：只读 FENG_VAULT_TOPICS 环境变量（与 pipeline/step1_script.py 同源，同配一个变量）。
+// 未配则置空，/prompt/vault 提示去配，不再内置个人盘符。
+const VAULT_TOPICS = (process.env.FENG_VAULT_TOPICS || '').trim();
 
 // A2 批量追加规则（拼在 script.md 之后）
 const A2_ADDENDUM = (n: number) => `
@@ -296,6 +297,9 @@ export function createPromptRoutes(projectDir: string): Router {
 
   // ----- VAULT 批量素材目录 -----
   router.get('/prompt/vault', (_req: Request, res: Response) => {
+    if (!VAULT_TOPICS) {
+      return res.json({ dir: '', exists: false, files: [], hint: '请配 FENG_VAULT_TOPICS 环境变量（VAULT 素材根目录）' });
+    }
     let files: { name: string; size: number }[] = [];
     let exists = false;
     try {
@@ -322,6 +326,7 @@ export function createPromptRoutes(projectDir: string): Router {
 
     // A2 批量：{dir?, files:[文件名...]} → 服务端读 VAULT 拼素材
     if (t.output === 'batch') {
+      if (!VAULT_TOPICS) return fail(res, '素材库未配置', '请配 FENG_VAULT_TOPICS 环境变量（VAULT 素材根目录）');
       const files = Array.isArray(inputs.files) ? inputs.files : [];
       const names = files.filter((f: unknown): f is string => typeof f === 'string' && f.length > 0);
       if (!names.length) return fail(res, '未选择素材文件', '请在素材库文件列表里勾选要批处理的 .md 文件');
@@ -450,9 +455,9 @@ export function createPromptRoutes(projectDir: string): Router {
         fs.copyFileSync(target, path.join(qa, `文案.backup-${bakStamp}.md`));
       }
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      // C1 落盘的是纯 JSON 文件：从贴回文本里抽 ```json 代码块本体
+      // P1 落盘的是纯 JSON 文件：从贴回文本里抽 ```json 代码块本体
       let out = text;
-      if (t.id === 'C1') {
+      if (t.id === 'P1') {
         const m = text.match(/```(?:json)?[ \t]*\n([\s\S]*?)```/);
         if (m) out = m[1].trim();
       }

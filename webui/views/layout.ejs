@@ -1,72 +1,237 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="<%= lang === 'en' ? 'en' : 'zh-CN' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title || 'FengMedia' %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=3">
-  <link rel="stylesheet" href="/css/ui.css?v=2">
-  <link rel="stylesheet" href="/css/prompt.css?v=1">
+  <link rel="stylesheet" href="/css/style.css?v=5">
+  <link rel="stylesheet" href="/css/ui.css?v=10">
+  <link rel="stylesheet" href="/css/prompt.css?v=2">
 </head>
 <body class="fm-body">
-  <button class="fm-sb-toggle" id="fmSbToggle" aria-label="切换侧栏">☰</button>
+  <button class="fm-sb-toggle" id="fmSbToggle" aria-label="<%= t('nav.sidebarToggle') %>">☰</button>
   <div class="fm-scrim" id="fmScrim"></div>
   <aside class="fm-sidebar" id="fmSidebar">
-    <a href="/" class="fm-brand">Feng<em>Media</em></a>
-    <div class="fm-group-label">创作</div>
+    <div class="fm-lang-switch fm-lang-top" role="group" aria-label="<%= t('lang.label') %>">
+      <a class="fm-lang-btn<%= lang === 'zh' ? ' active' : '' %>" href="?lang=zh" hreflang="zh">中文</a>
+      <a class="fm-lang-btn<%= lang === 'en' ? ' active' : '' %>" href="?lang=en" hreflang="en">EN</a>
+    </div>
+    <div class="fm-brand-row">
+      <a href="/" class="fm-brand">Feng<em><%= t('meta.brandSuffix') %></em></a>
+      <button class="fm-gear" id="fmSettingsBtn" type="button" title="<%= t('settings.openModal') %>" aria-label="<%= t('settings.openModal') %>">⚙️</button>
+    </div>
     <nav class="fm-nav">
-      <a href="/draft" data-p="/draft">✍️ AI 文案闸门</a>
-      <a href="/prompt" data-p="/prompt">🧩 Prompt 工坊</a>
-      <a href="/projects" data-p="/projects">🚀 项目驾驶舱</a>
-      <a href="/pipeline" data-p="/pipeline">🎬 流水线</a>
+      <a href="/" data-p="/">🏠 <%= t('nav.map') %></a>
     </nav>
-    <div class="fm-group-label">发布</div>
+    <div class="fm-group-label"><%= t('nav.groupSelect') %></div>
     <nav class="fm-nav">
-      <a href="/publish" data-p="/publish">📤 发布台</a>
-      <a href="/calendar" data-p="/calendar">📅 内容日历</a>
+      <a href="/hotspots" data-p="/hotspots">🌡️ <%= t('nav.hotspots') %></a>
+      <a href="/topics" data-p="/topics">📝 <%= t('nav.topics') %></a>
+      <a href="/routes" data-p="/routes">🧭 <%= t('nav.routes') %></a>
     </nav>
-    <div class="fm-group-label">库房</div>
+    <div class="fm-group-label"><%= t('nav.groupMake') %></div>
     <nav class="fm-nav">
-      <a href="/topics" data-p="/topics">📝 选题库</a>
-      <a href="/videos" data-p="/videos">📹 视频产出</a>
-      <a href="/" data-p="/">🗺️ 作战地图</a>
-      <a href="/checkin" data-p="/checkin">✅ 打卡</a>
+      <a href="/draft" data-p="/draft">✍️ <%= t('nav.draft') %></a>
+      <a href="/projects" data-p="/projects">🚀 <%= t('nav.projects') %></a>
+      <a href="/pipeline" data-p="/pipeline">🎬 <%= t('nav.pipeline') %></a>
+      <a href="/videos" data-p="/videos">📹 <%= t('nav.videos') %></a>
     </nav>
+    <div class="fm-group-label"><%= t('nav.groupPublish') %></div>
     <nav class="fm-nav">
-      <a href="/harness" data-p="/harness">🧠 Harness</a>
+      <a href="/publish" data-p="/publish">📤 <%= t('nav.publish') %></a>
+      <a href="/calendar" data-p="/calendar">📅 <%= t('nav.calendar') %></a>
     </nav>
-    <div class="fm-sb-foot">丰林本地控制台<br>仅 127.0.0.1</div>
+    <div class="fm-group-label"><%= t('nav.groupLeads') %></div>
+    <nav class="fm-nav">
+      <a href="/leads" data-p="/leads">🎯 <%= t('nav.leadsFunnel') %></a>
+      <a href="/leads/pool" data-p="/leads/pool">🧲 <%= t('nav.leads') %></a>
+      <a href="/ops" data-p="/ops">🚀 <%= t('nav.ops') %></a>
+    </nav>
+    <div class="fm-group-label"><%= t('nav.groupLibrary') %></div>
+    <nav class="fm-nav">
+
+      <a href="/checkin" data-p="/checkin">✅ <%= t('nav.checkin') %></a>
+      <a href="/settings" data-p="/settings">⚙️ <%= t('nav.settings') %></a>
+    </nav>
+    <% var fmAIlinks = [['/prompt','🧩','nav.prompt'],['/aifeng','💬','nav.aifeng'],['/harness','🧠','nav.harness']]; %>
+    <div class="fm-nav-row">
+      <button class="fm-fold-toggle" type="button" data-fold-toggle><span>🤖 <%= t('nav.groupAI') %></span> <span class="fm-fold-arrow">▾</span></button>
+    </div>
+    <nav class="fm-nav fm-fold-group" hidden>
+      <% fmAIlinks.forEach(function (s) { %><a href="<%= s[0] %>" data-p="<%= s[0] %>"><%= s[1] %> <%= t(s[2]) %></a><% }); %>
+    </nav>
+    <div class="fm-sb-foot"><%= t('nav.sbFootLine1') %><br><%= t('nav.sbFootLine2') %><br><span id="fmHealth" title="GET /api/health">● <%= t('nav.healthChecking') %></span></div>
   </aside>
   <main class="fm-main">
+    <% var fmGuideSteps = [['hotspots','/hotspots'],['topics','/topics'],['gate','/prompt'],['cockpit','/projects'],['publish','/publish']];
+       var fmGuideStep = ['hotspots','topics','draft','projects','publish'].indexOf(typeof pageKey !== 'undefined' ? pageKey : '') + 1; %>
+    <% if (fmGuideStep > 0) { %>
+    <div class="fm-guide" style="margin-bottom:14px">
+      <span class="fm-guide-label"><%= t('guide.label') %></span>
+      <% fmGuideSteps.forEach(function (s, i) { %><a class="fm-guide-chip<%= i + 1 === fmGuideStep ? ' active' : '' %>" href="<%= s[1] %>"><span class="n"><%= i + 1 %></span><%= t('steps.' + s[0]) %></a><% if (i < fmGuideSteps.length - 1) { %><span class="fm-guide-arrow">→</span><% } %><% }); %>
+      <a class="fm-guide-chip" href="/calendar"><%= t('guide.calendar') %></a>
+      <% if (fmGuideStep === 1) { %><span class="fm-guide-hint"><%= t('guide.hint1') %></span><% } %>
+      <% if (fmGuideStep === 2) { %><span class="fm-guide-hint"><%= t('guide.hint2') %></span><% } %>
+      <% if (fmGuideStep === 3) { %><span class="fm-guide-hint"><%= t('guide.hint3') %></span><% } %>
+      <% if (fmGuideStep === 4) { %><span class="fm-guide-hint"><%= t('guide.hint4') %></span><% } %>
+      <% if (fmGuideStep === 5) { %><span class="fm-guide-hint"><%= t('guide.hint5') %></span><% } %>
+    </div>
+    <% } %>
     <%- body %>
   </main>
   <div class="fm-lightbox" id="fmLightbox" onclick="this.classList.remove('show')">
     <img id="fmLightboxImg" alt="">
   </div>
+
+  <% /* ══ 全站 ⚙️ 设置弹窗（BYOK，任何页面可开）══ */ %>
+  <div class="fm-modal" id="fmSettingsModal" role="dialog" aria-modal="true" aria-labelledby="fmSettingsTitle" style="display:none">
+    <div class="fm-modal-box">
+      <div class="fm-modal-head">
+        <span id="fmSettingsTitle">⚙️ <%= t('settings.modalTitle') %></span>
+        <button class="fm-modal-x" id="fmSettingsClose" type="button" aria-label="<%= t('settings.close') %>">✕</button>
+      </div>
+      <div class="fm-modal-body">
+        <p class="fm-modal-note"><%= t('settings.byokDesc') %></p>
+        <label class="fm-modal-label"><%= t('settings.labelProvider') %></label>
+        <select id="llmProvider" class="fm-input">
+          <option value="deepseek"><%= t('settings.providerDeepseek') %></option>
+          <option value="zhipu"><%= t('settings.providerZhipu') %></option>
+          <option value="moonshot"><%= t('settings.providerMoonshot') %></option>
+          <option value="openai"><%= t('settings.providerOpenai') %></option>
+          <option value="custom"><%= t('settings.providerCustom') %></option>
+        </select>
+        <label class="fm-modal-label"><%= t('settings.labelBaseUrl') %></label>
+        <input id="llmBaseUrl" class="fm-input" type="text" placeholder="https://api.deepseek.com/v1" autocomplete="off">
+        <label class="fm-modal-label"><%= t('settings.labelModel') %></label>
+        <input id="llmModel" class="fm-input" type="text" placeholder="deepseek-chat" autocomplete="off">
+        <label class="fm-modal-label"><%= t('settings.labelApiKey') %></label>
+        <div id="llmKeyMask" class="fm-modal-mask" style="display:none"></div>
+        <input id="llmKey" class="fm-input" type="password" autocomplete="off">
+        <div class="fm-modal-actions">
+          <button class="fm-btn primary" id="llmSave" type="button"><%= t('settings.btnSave') %></button>
+          <button class="fm-btn" id="llmTestBtn" type="button"><%= t('settings.btnTest') %></button>
+          <span class="fm-modal-status" id="llmStatus"></span>
+        </div>
+        <p class="fm-modal-note"><%= t('settings.privacyNote') %></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/sidebar.js?v=2"></script>
   <script>
-    (function () {
-      var path = location.pathname;
-      document.querySelectorAll('.fm-nav a').forEach(function (a) {
-        var p = a.getAttribute('data-p');
-        if (p === '/' ? path === '/' : path.indexOf(p) === 0) a.classList.add('active');
-      });
-      var sb = document.getElementById('fmSidebar'),
-          scrim = document.getElementById('fmScrim');
-      document.getElementById('fmSbToggle').addEventListener('click', function () {
-        sb.classList.toggle('open'); scrim.classList.toggle('show');
-      });
-      scrim.addEventListener('click', function () {
-        sb.classList.remove('open'); scrim.classList.remove('show');
-      });
-    })();
     function fmLightbox(src) {
       var box = document.getElementById('fmLightbox');
       document.getElementById('fmLightboxImg').src = src;
       box.classList.add('show');
     }
+    // ── 全站 ⚙️ BYOK 设置弹窗（前端预设 + 读写 /api/llm/*，key 只写不回显）──
+    (function () {
+      var T = <%- JSON.stringify({
+        mask: t('settings.keyMasked'), keep: t('settings.apiKeyKeep'),
+        ph: t('settings.apiKeyPlaceholder'), saving: t('settings.saving'),
+        saved: t('settings.savedOk'), testing: t('settings.testing'),
+        testOk: t('settings.testOk'), fail: t('settings.failPrefix')
+      }) %>;
+      // provider 预设（仅前端字典，后端 LlmConfig 无 provider 字段）
+      var PRESETS = {
+        deepseek: { url: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+        zhipu: { url: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
+        moonshot: { url: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
+        openai: { url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' }
+      };
+      var modal = document.getElementById('fmSettingsModal'),
+          prov = document.getElementById('llmProvider'),
+          url = document.getElementById('llmBaseUrl'),
+          model = document.getElementById('llmModel'),
+          key = document.getElementById('llmKey'),
+          mask = document.getElementById('llmKeyMask'),
+          status = document.getElementById('llmStatus'),
+          loaded = false;
+      function setStatus(text, ok) {
+        status.textContent = text || '';
+        status.style.color = text ? (ok ? '#15803d' : '#dc2626') : '';
+      }
+      function inferProvider(baseUrl) {
+        for (var k in PRESETS) { if (PRESETS[k].url === baseUrl) return k; }
+        return baseUrl ? 'custom' : 'deepseek';
+      }
+      function loadConfig() {
+        fetch('/api/llm/config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (cfg) {
+          url.value = cfg.baseUrl || '';
+          model.value = cfg.model || '';
+          prov.value = inferProvider(cfg.baseUrl);
+          if (cfg.configured) {
+            mask.textContent = 'API Key：' + T.mask;
+            mask.style.display = 'block';
+            key.placeholder = T.keep;
+          } else {
+            mask.style.display = 'none';
+            key.placeholder = T.ph;
+          }
+          loaded = true;
+        }).catch(function () { loaded = true; });
+      }
+      prov.addEventListener('change', function () {
+        var p = PRESETS[prov.value];
+        if (p) { url.value = p.url; if (!model.value) model.value = p.model; }
+      });
+      document.getElementById('llmSave').addEventListener('click', function () {
+        setStatus(T.saving, true);
+        fetch('/api/llm/config', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ baseUrl: url.value.trim(), apiKey: key.value.trim(), model: model.value.trim() })
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (res.ok && res.j.ok) {
+              key.value = ''; // 保存后清空，key 永不回显
+              setStatus(T.saved, true);
+              mask.textContent = 'API Key：' + T.mask;
+              mask.style.display = 'block';
+              key.placeholder = T.keep;
+            } else { setStatus(T.fail + (res.j.error || res.j.message || 'HTTP'), false); }
+          }).catch(function (e) { setStatus(T.fail + e, false); });
+      });
+      document.getElementById('llmTestBtn').addEventListener('click', function () {
+        setStatus(T.testing, true);
+        fetch('/api/llm/test', { method: 'POST' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (res.ok && res.j.ok) { setStatus(T.testOk + (res.j.model ? ' · ' + res.j.model : ''), true); }
+            else { setStatus(T.fail + (res.j.error || 'HTTP') + (res.j.detail ? '（' + res.j.detail + '）' : ''), false); }
+          }).catch(function (e) { setStatus(T.fail + e, false); });
+      });
+      function open() {
+        modal.style.display = 'flex';
+        if (!loaded) loadConfig();
+      }
+      function close() { modal.style.display = 'none'; }
+      window.fmOpenSettings = open;
+      document.getElementById('fmSettingsBtn').addEventListener('click', open);
+      document.getElementById('fmSettingsClose').addEventListener('click', close);
+      modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    })();
+    // 心跳灯：GET /api/health，绿=活，红=掉线（只读探针，不碰业务）
+    (function () {
+      var el = document.getElementById('fmHealth');
+      if (!el) return;
+      var okText = <%- JSON.stringify(t('nav.healthOk')) %>,
+          badText = <%- JSON.stringify(t('nav.healthBad')) %>;
+      function ping() {
+        fetch('/api/health', { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(function () {
+          el.innerHTML = '<span style="color:#15803d">● ' + okText + '</span>';
+        }).catch(function () {
+          el.innerHTML = '<span style="color:#dc2626">● ' + badText + '</span>';
+        });
+      }
+      ping();
+      setInterval(ping, 30000);
+    })();
   </script>
 </body>
 </html>

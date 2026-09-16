@@ -1,8 +1,8 @@
-# FengMedia — 丰林 Marketing Hub
+# FengMedia — 丰羽 Marketing Hub
 
 ## 这是什么
 
-丰林的完整内容营销系统：**选题 → 生产 → 发布 → 受众 → 数据回流** 闭环全自动。
+丰羽的完整内容营销系统：**选题 → 生产 → 发布 → 受众 → 数据回流** 闭环全自动。
 A线（AI全自动出片）+ B线（人主AI辅剪辑），打通 FengOffice（CRM + Newsletter）+ fengyuwang.com。
 
 ## 项目地图
@@ -54,8 +54,14 @@ FengMedia/
     └── published/         ← 已发布存档
 ```
 
-> MoneyPrinterTurbo（竖屏批量渲染引擎）在仓库外独立部署 `C~/MoneyPrinterTurbo`（MIT 许可，隔离部署只走HTTP API），
+> MoneyPrinterTurbo（竖屏批量渲染引擎）在仓库外独立部署 `~/MoneyPrinterTurbo`（MIT 许可，隔离部署只走HTTP API），
 > 接入规范见 `docs/06-编程/05-MPT接入规范.md`。零成本链路已验证（自带文案+本地图+Edge晓晓→9:16竖屏）。
+
+> **本地 AI 算力层**（2026-09-07 新增，仓库外独立部署）：IndexTTS-2 语音合成/克隆（`~/IndexTTS`，已验证，voice_07 默认音色 2026-09-09 已批准）、
+> MuseTalk 1.5 数字人对口型（`~/MuseTalk`，已验证，动漫立绘支线验证中）、local-tts 适配层（`~/local-tts`，产出与
+> stage_tts 同构）、imggen 动漫文生图（`~/imggen`，Illustrious-XL 部署中）、Search King 搜图（`~/Super-Invincible-Search-King`）。
+> 丰羽新机 RTX 3070 8GB 可跑，替换旧机"无 GPU"限制。**8GB 显存一次只跑一个大模型，uv 操作必须串行。**
+> 接入规范/权重下载/已知坑：**`docs/06-编程/07-本地AI算力层接入规范.md`**（改 TTS/数字人/生图相关代码前必读）。edge-tts 保留为回落方案。
 
 ## Marketing System 架构（跨项目打通）
 
@@ -104,7 +110,7 @@ wsl -d Ubuntu-24.04 -- bash -c "docker ps"
 | 我是谁？ | `docs/01-人设/01-核心定位.md` |
 | 暴躁模式怎么玩？ | `docs/08-暴躁模式工作坊/01-激活方法.md` |
 | 今天讲什么？ | Obsidian vault `创业/自媒体话题/`（53篇成稿）+ `docs/02-主题/02-话题库.md`（草稿） |
-| 我的想法/经验在哪？ | Obsidian vault：`C~~~/FengDrive/FengVault`（skill: obsidian-vault） |
+| 我的想法/经验在哪？ | Obsidian vault：`~/FengVault`（skill: obsidian-vault） |
 | 视频怎么拍？ | `docs/03-内容/02-脚本结构.md` |
 | **A线/B线流水线** | **`pipeline/` 目录 + WebUI `/pipeline` 页** |
 | **视频产出** | **WebUI `/videos` 页** |

@@ -1,0 +1,213 @@
+<% var I18N = {
+  domTech: t('hotspots.domTech'), domFinance: t('hotspots.domFinance'), domAds: t('hotspots.domAds'), domSociety: t('hotspots.domSociety'),
+  domainCount: t('hotspots.domainCount'), ratioText: t('hotspots.ratioText'),
+  emptyDomain: t('hotspots.emptyDomain'), sourceUnknown: t('hotspots.sourceUnknown'), btnOriginal: t('hotspots.btnOriginal'),
+  btnScaffold: t('hotspots.btnScaffold'), pillCrawler: t('hotspots.pillCrawler'),
+  confirmScaffold: t('hotspots.jsConfirmScaffold'), scaffolding: t('hotspots.jsScaffolding'),
+  scaffoldFail: t('hotspots.jsScaffoldFail'), suggestEmpty: t('hotspots.jsSuggestEmpty'),
+  suggestShow: t('hotspots.suggestShow'), suggestHide: t('hotspots.suggestHide'),
+  loadFail: t('common.loadFail')
+}; %>
+<div class="fm-wrap">
+  <h1 class="fm-page-title"><%= t('hotspots.title') %></h1>
+  <p class="fm-page-sub">step0 <%= t('hotspots.sub') %> → <a href="/draft"><%= t('hotspots.subLink') %></a></p>
+
+  <div class="fm-steps-ind" style="margin-bottom:16px">
+    <div class="si active"><span class="n">1</span><span class="t"><%= t('steps.hotspots') %></span></div>
+    <div class="line"></div>
+    <div class="si"><span class="n">2</span><span class="t"><%= t('steps.topics') %></span></div>
+    <div class="line"></div>
+    <div class="si"><span class="n">3</span><span class="t"><%= t('steps.gate') %></span></div>
+    <div class="line"></div>
+    <div class="si"><span class="n">4</span><span class="t"><%= t('steps.cockpit') %></span></div>
+    <div class="line"></div>
+    <div class="si"><span class="n">5</span><span class="t"><%= t('steps.publish') %></span></div>
+  </div>
+
+  <div class="fm-card">
+    <div class="fm-section-label"><%= t('hotspots.ratioLabel') %></div>
+    <div id="ratioBar" style="display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--line,#eee)"></div>
+    <div id="ratioText" style="margin-top:8px;font-size:13.5px;color:var(--stone-600)"></div>
+  </div>
+
+  <div class="fm-card">
+    <button id="suggestToggle" type="button" class="fm-btn sm" aria-expanded="false" aria-controls="suggestBox" style="max-width:100%;overflow-wrap:anywhere"><%= t('hotspots.suggestShow') %></button>
+    <div class="fm-section-label" style="margin-top:10px"><%= t('hotspots.suggestLabel') %></div>
+    <pre id="suggestBox" class="fm-pre-wrap fm-empty" hidden style="padding:16px 18px;background:var(--stone-100);border-radius:10px;max-height:420px;overflow-y:auto;margin:8px 0 0"><%= t('common.loading') %></pre>
+  </div>
+
+  <div class="fm-card">
+    <div class="fm-section-label"><%= t('hotspots.fourQLabel') %></div>
+    <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.9">
+      <li><%= t('hotspots.q1') %></li>
+      <li><%= t('hotspots.q2') %></li>
+      <li><%= t('hotspots.q3') %></li>
+      <li><%= t('hotspots.q4') %></li>
+    </ol>
+    <p style="font-size:13.5px;color:var(--stone-600);margin:8px 0 0"><%= t('hotspots.qNote') %></p>
+  </div>
+
+  <div class="fm-card">
+    <div class="fm-section-label"><%= t('hotspots.fourDomains') %></div>
+    <div class="fm-toolbar" id="tabBar" style="gap:8px;flex-wrap:wrap"></div>
+    <div id="hotList"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var I18N = <%- JSON.stringify(I18N) %>;
+  var DOMAINS = [
+    { key: 'tech', name: I18N.domTech, color: '#e8632c' },
+    { key: 'finance', name: I18N.domFinance, color: '#2c7be5' },
+    { key: 'ads', name: I18N.domAds, color: '#8a5cf6' },
+    { key: 'society', name: I18N.domSociety, color: '#1fa37a' }
+  ];
+  var cur = 'tech';
+  var cache = null;
+
+  function tpl(str, params) {
+    Object.keys(params).forEach(function (k) {
+      str = str.split('{' + k + '}').join(params[k]);
+    });
+    return str;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function renderRatio(counts, kept) {
+    var bar = document.getElementById('ratioBar');
+    var txt = document.getElementById('ratioText');
+    bar.innerHTML = '';
+    var parts = [];
+    DOMAINS.forEach(function (d) {
+      var n = counts[d.key] || 0;
+      var pct = kept ? (n / kept * 100) : 0;
+      var seg = document.createElement('div');
+      seg.style.cssText = 'width:' + pct + '%;background:' + d.color + (pct > 0 ? ';min-width:3px' : '');
+      seg.title = tpl(I18N.domainCount, { name: d.name, n: n });
+      bar.appendChild(seg);
+      parts.push(tpl(I18N.domainCount, { name: d.name, n: n }) + '（' + pct.toFixed(0) + '%）');
+    });
+    txt.textContent = tpl(I18N.ratioText, { parts: parts.join(' · '), kept: kept });
+  }
+
+  function renderTabs(counts) {
+    var bar = document.getElementById('tabBar');
+    bar.innerHTML = '';
+    DOMAINS.forEach(function (d) {
+      var b = document.createElement('button');
+      b.className = 'fm-btn sm' + (d.key === cur ? ' primary' : '');
+      b.textContent = d.name + ' ' + (counts[d.key] || 0);
+      b.onclick = function () { cur = d.key; renderTabs(counts); renderList(); };
+      bar.appendChild(b);
+    });
+  }
+
+  function renderList() {
+    var box = document.getElementById('hotList');
+    box.innerHTML = '';
+    var items = (cache.groups && cache.groups[cur]) || [];
+    if (!items.length) {
+      box.innerHTML = '<div class="fm-empty">' + esc(I18N.emptyDomain) + '</div>';
+      return;
+    }
+    var ul = document.createElement('ul');
+    ul.className = 'fm-topic-list';
+    items.forEach(function (t) {
+      var li = document.createElement('li');
+      li.className = 'fm-topic-row';
+      var label = document.createElement('span');
+      label.className = 'fm-topic-label';
+      label.textContent = t.title;
+      li.appendChild(label);
+      var pill = document.createElement('span');
+      pill.className = 'fm-pill wait';
+      pill.textContent = (t.source || I18N.sourceUnknown) + (t.score ? ' · ' + t.score : '');
+      li.appendChild(pill);
+      if (t.url) {
+        var a = document.createElement('a');
+        a.className = 'fm-btn sm';
+        a.textContent = I18N.btnOriginal;
+        a.href = t.url;
+        a.target = '_blank';
+        a.rel = 'noreferrer';
+        li.appendChild(a);
+      }
+      if (t.id) {
+        var sc = document.createElement('button');
+        sc.className = 'fm-btn sm';
+        sc.textContent = I18N.btnScaffold;
+        sc.onclick = function () { scaffold(t.id, sc, t.title); };
+        li.appendChild(sc);
+      } else {
+        var tip = document.createElement('span');
+        tip.className = 'fm-pill';
+        tip.textContent = I18N.pillCrawler;
+        li.appendChild(tip);
+      }
+      if (t.desc) {
+        var d = document.createElement('div');
+        d.className = 'fm-topic-desc';
+        d.textContent = t.desc;
+        li.appendChild(d);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+
+  async function scaffold(id, btn, title) {
+    if (!confirm(tpl(I18N.confirmScaffold, { title: title }))) return;
+    btn.disabled = true;
+    btn.textContent = I18N.scaffolding;
+    try {
+      var r = await fetch('/api/topics/' + id + '/scaffold', { method: 'POST' });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      location.href = '/projects/' + encodeURIComponent(d.project);
+    } catch (e) {
+      alert(I18N.scaffoldFail + e.message);
+      btn.disabled = false;
+      btn.textContent = I18N.btnScaffold;
+    }
+  }
+
+  async function load() {
+    try {
+      var r = await fetch('/api/hotspots');
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      cache = d;
+      renderRatio(d.counts || {}, d.kept || 0);
+      renderTabs(d.counts || {});
+      renderList();
+      var sb = document.getElementById('suggestBox');
+      sb.textContent = d.suggest || I18N.suggestEmpty;
+      sb.classList.remove('fm-empty');
+      var tg = document.getElementById('suggestToggle');
+      if (tg) tg.onclick = function () {
+        var open = sb.hidden;
+        sb.hidden = !open;
+        tg.textContent = open ? I18N.suggestHide : I18N.suggestShow;
+        tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+    } catch (e) {
+      document.getElementById('suggestBox').textContent = I18N.loadFail + e.message;
+      var tg = document.getElementById('suggestToggle');
+      if (tg) tg.onclick = function () {
+        var open = sb.hidden;
+        sb.hidden = !open;
+        tg.textContent = open ? I18N.suggestHide : I18N.suggestShow;
+        tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+    }
+  }
+
+  load();
+})();
+</script>

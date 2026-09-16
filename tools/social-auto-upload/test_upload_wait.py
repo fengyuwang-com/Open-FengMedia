@@ -7,7 +7,7 @@ from pathlib import Path
 ACCOUNT_FILE = Path.home() / ".social-auto-upload" / "accounts" / "bilibili" / "fengyuwang.json"
 COOKIE_LIST = json.loads(ACCOUNT_FILE.read_text(encoding="utf-8"))["cookie_info"]["cookies"]
 COOKIES_PW = [{"name": c["name"], "value": c["value"], "domain": ".bilibili.com", "path": "/"} for c in COOKIE_LIST]
-VIDEO = r"C~/Vids/VideoToEdit/05-神像与囚笼他退不了.mp4"
+VIDEO = r"~/Vids/VideoToEdit/05-神像与囚笼他退不了.mp4"
 
 async def main():
     from patchright.async_api import async_playwright

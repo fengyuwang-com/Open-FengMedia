@@ -1,12 +1,13 @@
 import { Router, Request, Response } from 'express';
 import { spawn } from 'child_process';
+import fs from 'fs';
 import path from 'path';
 import { FileStore, Topic, CheckinRecord } from '../services/file-store';
 import { HarnessStore } from '../services/harness-store';
 
 function runHarness(projectDir: string, args: string[]): Promise<{ stdout: string; stderr: string }> {
   const python = process.platform === 'win32' ? 'python' : 'python3';
-  const script = path.join(projectDir, 'pipeline', 'fenglin_harness.py');
+  const script = path.join(projectDir, 'pipeline', 'fengyu_harness.py');
   return new Promise((resolve, reject) => {
     const child = spawn(python, [script, ...args], { cwd: projectDir, windowsHide: false });
     let stdout = '';
@@ -23,6 +24,23 @@ function runHarness(projectDir: string, args: string[]): Promise<{ stdout: strin
 
 export function createApiRoutes(store: FileStore, harness: HarnessStore, projectDir: string): Router {
   const router = Router();
+
+  // ----- 心跳（任务D：服务存活探针，给侧栏心跳灯用）-----
+  router.get('/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, time: new Date().toISOString() });
+  });
+
+  // ----- 发布回执补录（任务D：丰羽从创作中心抄回 BV 号 → 写 publish_state.json 硬证据）-----
+  // POST /api/publish-receipt { id, bvid, published_at }；校验失败 400，项目不存在 404
+  router.post('/publish-receipt', (req: Request, res: Response) => {
+    const { id, bvid, published_at } = req.body || {};
+    if (typeof id !== 'string' || typeof bvid !== 'string' || typeof published_at !== 'string') {
+      return res.status(400).json({ error: 'id, bvid, published_at 均为必填字符串' });
+    }
+    const r = store.savePublishReceipt(id.trim(), bvid.trim(), published_at.trim());
+    if (!r.ok) return res.status(r.error === '项目不存在' ? 404 : 400).json({ error: r.error });
+    res.json({ ok: true });
+  });
 
   // ----- 选题库 -----
   router.get('/topics', (_req: Request, res: Response) => {
@@ -56,6 +74,43 @@ export function createApiRoutes(store: FileStore, harness: HarnessStore, project
     res.json({ success: true, topic: t });
   });
 
+  // 选题一键立项：vault 话题 → 建 projects/<日期_主题>/ 骨架（文案.md 模板 + 目录）
+  // 与 /prompt/submit 同名规则；已存在则 409，不覆盖
+  router.post('/topics/:id/scaffold', (req: Request, res: Response) => {
+    const topics = store.getTopics();
+    const t = topics.find(x => x.id === req.params.id);
+    if (!t) return res.status(404).json({ error: 'not found' });
+    const projectsRoot = path.join(projectDir, 'projects');
+    const clean = t.title.replace(/[\\/:*?"<>|\s]/g, '').slice(0, 40) || '未命名';
+    const name = `${new Date().toISOString().slice(0, 10).replace(/-/g, '')}_${clean}`;
+    const p = path.join(projectsRoot, name);
+    if (fs.existsSync(p)) return res.status(409).json({ error: '项目已存在', project: name });
+    for (const d of ['', 'ppt/assets', 'audio', 'bgm', 'qa']) {
+      fs.mkdirSync(path.join(p, d), { recursive: true });
+    }
+    const draft = [
+      `# ${t.title}`,
+      `> 来源: 选题库（${t.dir}）`,
+      '',
+      '## 钩子 | 开场',
+      '',
+      '（待写：30 字内抓住人）',
+      '',
+      '## 正文',
+      '',
+      '（待写）',
+      '',
+      '## 收尾 | 收尾',
+      '',
+      '（待写：一句话观点）',
+      '',
+      `> 自反方: （待写：这判断最可能错在哪？）`,
+      '',
+    ].join('\n');
+    fs.writeFileSync(path.join(p, '文案.md'), draft, 'utf-8');
+    res.status(201).json({ ok: true, project: name });
+  });
+
   // ----- 打卡 -----
   router.get('/checkin', (_req: Request, res: Response) => {
     const data = store.getCheckin();
@@ -75,7 +130,7 @@ export function createApiRoutes(store: FileStore, harness: HarnessStore, project
     res.json({ success: true, streak: store.getStreak(data.records) });
   });
 
-  // ----- 丰林 AI Harness -----
+  // ----- 丰羽 AI Harness -----
   router.get('/harness/status', (_req: Request, res: Response) => {
     res.json(harness.getStatus());
   });

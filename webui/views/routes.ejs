@@ -1,0 +1,172 @@
+<% var I18N = {
+  psychology: t('routes.psychology'), pain: t('routes.pain'),
+  hooks: t('routes.hooks'), phrases: t('routes.phrases'), banned: t('routes.banned'),
+  topicCount: t('routes.topicCount'), produced: t('routes.produced'), countUnit: t('routes.countUnit'),
+  heatmapTitle: t('routes.heatmapTitle'), heatmapSub: t('routes.heatmapSub'), heatmapEmpty: t('routes.heatmapEmpty'),
+  backflowTitle: t('routes.backflowTitle'), backflowEmpty: t('routes.backflowEmpty'),
+  backflowVideos: t('routes.backflowVideos'), backflowViews: t('routes.backflowViews'),
+  backflowTier1: t('routes.backflowTier1'), backflowTier2: t('routes.backflowTier2'), backflowTier3: t('routes.backflowTier3'),
+  backflowNoData: t('routes.backflowNoData'),
+  loadFail: t('routes.loadFail')
+}; %>
+<div class="fm-wrap">
+  <h1 class="fm-page-title"><%= t('routes.title') %></h1>
+  <p class="fm-page-sub"><%= t('routes.sub') %></p>
+  <p class="fm-page-sub"><a href="/prompt">🧩 <%= t('routes.studioHint') %></a></p>
+
+  <div id="routesBoard" aria-live="polite"><div class="fm-empty"><%= t('nav.healthChecking') %></div></div>
+
+  <section class="fm-card" id="heatmapCard" style="margin-top:20px">
+    <h2><%= t('routes.heatmapTitle') %></h2>
+    <p class="fm-page-sub"><%= t('routes.heatmapSub') %></p>
+    <div id="heatmap"></div>
+  </section>
+
+  <section class="fm-card" style="margin-top:20px">
+    <h2><%= t('routes.backflowTitle') %></h2>
+    <div id="backflow"><div class="fm-empty"><%= t('routes.backflowEmpty') %></div></div>
+  </section>
+</div>
+
+<script>
+  var I18N = <%- JSON.stringify(I18N) %>;
+  var DOMAIN_LABELS = {
+    tech: <%- JSON.stringify(t('routes.domainTech')) %>,
+    finance: <%- JSON.stringify(t('routes.domainFinance')) %>,
+    marketing: <%- JSON.stringify(t('routes.domainMarketing')) %>,
+    society: <%- JSON.stringify(t('routes.domainSociety')) %>
+  };
+  var BOARD = null;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // 热力色：0 = 空态，数量越大色越深（暖橙，沿用瑞士风安全橙语系）
+  function heatStyle(n) {
+    if (!n) return 'background:var(--stone-100);color:var(--muted)';
+    var a = Math.min(0.18 + n * 0.14, 0.92);
+    var dark = a > 0.55;
+    return 'background:rgba(234,88,12,' + a.toFixed(2) + ');' +
+      'color:' + (dark ? '#fff' : 'var(--ink)') + ';font-weight:600';
+  }
+
+  function renderRouteCard(r) {
+    var card = el('section', 'fm-card');
+    var head = el('div', '', '');
+    head.style.cssText = 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap';
+    var h2 = el('h2', '', r.name);
+    h2.style.marginBottom = '0';
+    head.appendChild(h2);
+    var pill = el('span', 'fm-pill chip', r.id);
+    head.appendChild(pill);
+    var stat = el('span', 'fm-pill ' + (r.topicCount ? 'ok' : 'wait'),
+      I18N.topicCount + ' ' + r.topicCount + I18N.countUnit + ' · ' + I18N.produced + ' ' + r.producedCount + I18N.countUnit);
+    head.appendChild(stat);
+    card.appendChild(head);
+
+    function field(label, value) {
+      var p = el('p', '', '');
+      p.style.cssText = 'margin:10px 0 0;font-size:14px;line-height:1.7';
+      var b = el('strong', '', label + '：');
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(value || '—'));
+      card.appendChild(p);
+    }
+    field(I18N.psychology, r.psychology);
+    field(I18N.pain, r.pain);
+    field(I18N.hooks, r.hooks.join('；'));
+    field(I18N.phrases, r.phrases.join('、'));
+    field(I18N.banned, r.banned.join('、'));
+    return card;
+  }
+
+  function renderHeatmap(board) {
+    var root = document.getElementById('heatmap');
+    root.innerHTML = '';
+    var table = el('table', '', '');
+    table.style.cssText = 'border-collapse:collapse;width:100%;min-width:560px';
+    var thead = el('thead', '', '');
+    var hr = el('tr', '', '');
+    hr.appendChild(el('th', '', ''));
+    board.routes.forEach(function (r) {
+      var th = el('th', '', r.name);
+      th.style.cssText = 'padding:8px;font-size:14px;border:1px solid var(--subtle)';
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el('tbody', '', '');
+    board.domains.forEach(function (dom) {
+      var tr = el('tr', '', '');
+      var th = el('th', '', DOMAIN_LABELS[dom] || dom);
+      th.style.cssText = 'padding:8px;font-size:14px;border:1px solid var(--subtle);text-align:left';
+      tr.appendChild(th);
+      board.routes.forEach(function (r) {
+        var n = (board.heatmap[dom] || {})[r.id] || 0;
+        var td = el('td', '', n ? String(n) : '·');
+        td.style.cssText = 'padding:10px;text-align:center;font-size:14px;border:1px solid var(--subtle);' + heatStyle(n);
+        if (!n) td.title = I18N.heatmapEmpty;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    root.appendChild(table);
+  }
+
+  // D7 回流区：per-Route 播放分档（ready=false 或无数据 → 保持空态）
+  function renderBackflow(board) {
+    var root = document.getElementById('backflow');
+    if (!root) return;
+    root.innerHTML = '';
+    var bf = board.backflow || {};
+    if (!bf.ready || !bf.routes || !bf.routes.length) {
+      root.appendChild(el('div', 'fm-empty', I18N.backflowEmpty));
+      return;
+    }
+    var nameById = {};
+    board.routes.forEach(function (r) { nameById[r.id] = r.name; });
+    bf.routes.forEach(function (s) {
+      var row = el('div', '', '');
+      row.style.cssText = 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--subtle)';
+      var name = el('strong', '', (nameById[s.id] || s.id));
+      name.style.minWidth = '120px';
+      row.appendChild(name);
+      row.appendChild(el('span', 'fm-pill chip', s.id));
+      if (!s.videos) {
+        row.appendChild(el('span', 'fm-empty', I18N.backflowNoData));
+      } else {
+        row.appendChild(el('span', 'fm-pill ok', I18N.backflowVideos + ' ' + s.videos + I18N.countUnit));
+        row.appendChild(el('span', 'fm-pill wait', I18N.backflowViews + ' ' + s.views.toLocaleString()));
+        [[I18N.backflowTier1, s.tier1], [I18N.backflowTier2, s.tier2], [I18N.backflowTier3, s.tier3]].forEach(function (p) {
+          var pill = el('span', 'fm-pill ' + (p[1] ? 'ok' : 'wait'), p[0] + ' ×' + p[1]);
+          row.appendChild(pill);
+        });
+      }
+      root.appendChild(row);
+    });
+  }
+
+  async function load() {
+    var root = document.getElementById('routesBoard');
+    try {
+      var res = await fetch('/api/routes/board', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var board = await res.json();
+      BOARD = board;
+      root.innerHTML = '';
+      board.routes.forEach(function (r) { root.appendChild(renderRouteCard(r)); });
+      renderHeatmap(board);
+      renderBackflow(board);
+    } catch (e) {
+      root.innerHTML = '';
+      root.appendChild(el('div', 'fm-empty', I18N.loadFail + '：' + e.message));
+    }
+  }
+
+  load();
+</script>

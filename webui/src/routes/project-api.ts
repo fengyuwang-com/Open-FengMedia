@@ -112,6 +112,8 @@ export function createProjectRoutes(queue: JobQueue, projectDir: string): Router
     if (typeof body !== 'string' || !body.trim()) {
       return fail(res, '文案不能为空', 'body.script 必须是非空字符串');
     }
+    // W4 人审闸门：保存允许（草稿可改），但随手返回真门状态，前端亮灯
+    const gate = validateScript(body);
     const target = path.join(p, '文案.md');
     if (fs.existsSync(target)) {
       const bak = path.join(p, 'qa');
@@ -120,7 +122,7 @@ export function createProjectRoutes(queue: JobQueue, projectDir: string): Router
       fs.copyFileSync(target, path.join(bak, `文案.backup-${stamp}.md`));
     }
     fs.writeFileSync(target, body, 'utf-8');
-    res.json({ ok: true });
+    res.json({ ok: true, gate });
   });
 
   // ----- 封面缩略图：poster → cards/cover.jpg → final.mp4 抽帧（缓存 qa/thumb.jpg）→ 404 走前端占位 -----
@@ -165,17 +167,23 @@ export function createProjectRoutes(queue: JobQueue, projectDir: string): Router
     res.sendFile(full);
   });
 
-  // ----- 触发管线（202 + job_id 轮询）-----
+  // ----- 触发管线（202 + job_id 轮询；进 tts/cards/slides/render 前先过真门） -----
   router.post('/projects/:name/run', (req: Request, res: Response) => {
     const name = req.params.name;
-    if (!projPath(name)) return fail(res, '项目不存在', name, 404);
+    const p = projPath(name);
+    if (!p) return fail(res, '项目不存在', name, 404);
     const stages: string[] = (req.body || {}).stages || STAGES;
     if (!Array.isArray(stages) || !stages.length ||
         stages.some(s => !STAGES.includes(s))) {
       return fail(res, 'stages 非法', `允许: ${STAGES.join(',')}`);
     }
+    if (stages.some(s => ['tts', 'cards', 'slides', 'render'].includes(s))) {
+      const gate = validateScript(readIfExists(path.join(p, '文案.md')) || '');
+      if (!gate.ok && !isGrandfathered(p)) return fail(res, `真门未过，管线拒绝启动: ${gate.reason}`, '先去 /draft 或文案页把结构补齐');
+    }
     const job_id = queue.runPipeline(name, stages);
-    res.status(202).json({ job_id, stages });
+    const legacy = isGrandfathered(p);
+    res.status(202).json(legacy ? { job_id, stages, grandfathered: true } : { job_id, stages });
   });
 
   // ----- job 轮询 -----
@@ -192,6 +200,13 @@ export function createProjectRoutes(queue: JobQueue, projectDir: string): Router
   const TEMPLATE = path.join(projectDir, 'webui', 'src', 'prompt-templates', 'script.md');
 
   // 结构真门：不过校验的文案永远进不了管线（返回 exit 语义）
+  // grandfather 豁免：projects/<名>/.grandfather 存在 → 老规范产物，run 放行
+  // （放项目根而非 qa/ 下：qa/ 整目录 gitignored，哨兵放里面会被忽略规则吞掉；
+  //  新门禁 2026-09-09 上线前已存在的 14 个存量项目无"> 自反方:"行；豁免只放行 run，
+  //  PUT 保存仍返回 gate 状态催补，补上自反方行后删豁免文件即回正轨）
+  function isGrandfathered(p: string): boolean {
+    try { return fs.existsSync(path.join(p, '.grandfather')); } catch { return false; }
+  }
   function validateScript(md: string): { ok: boolean; reason: string } {
     if (!/^# .+/m.test(md)) return { ok: false, reason: '缺 "# 标题" 行' };
     if (!/^> 来源:.+/m.test(md)) return { ok: false, reason: '缺 "> 来源:" 行（claim 必须有出处）' };

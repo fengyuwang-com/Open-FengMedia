@@ -1,0 +1,26 @@
+{
+  "history_readonly": ["FENGMEM.md", "docs/03-内容/", "docs/09-开源生态/"],
+  "docs": [
+    {
+      "path": "todo.md",
+      "covers": "任务台账：只记未做，做完即删（2026-09-05 丰羽规则）",
+      "triggers": ["任何实质变更", "任务完成", "新发现待办"],
+      "append_only": false
+    },
+    {
+      "path": "AGENTS.md",
+      "covers": "资产归属/创作理念/技能同步/做事原则",
+      "triggers": ["资产归属变化", "技能增删", "原则修订"]
+    },
+    {
+      "path": "docs/00-目录.md",
+      "covers": "全库文档地图",
+      "triggers": ["新增/移动文档"]
+    },
+    {
+      "path": "README.md",
+      "covers": "对外门面：入口/快速开始",
+      "triggers": ["入口变化", "启动方式变化"]
+    }
+  ]
+}

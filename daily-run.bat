@@ -1,7 +1,7 @@
 @echo off
 REM FengMedia A线无人值守每日任务
 REM 由 Windows 任务计划每天调用; 也可手动双击
-cd /d C~/FengMedia
+cd /d "%~dp0"
 set DOCKER_HOST=
 
 echo [%date% %time%] === daily-run 开始 === >> logs\daily-run.log 2>&1

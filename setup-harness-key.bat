@@ -3,19 +3,19 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 echo ========================================
-echo  Fenglin AI Harness - local model setup
+echo  Fengyu AI Harness - local model setup
 echo ========================================
 echo.
 echo This key stays on this computer. It will not be written to this repository.
-set /p FENGLIN_LLM_API_KEY=Paste the model API key, then press Enter: 
+set /p FENGYU_LLM_API_KEY=Paste the model API key, then press Enter: 
 
-if "%FENGLIN_LLM_API_KEY%"=="" (
+if "%FENGYU_LLM_API_KEY%"=="" (
   echo [ERROR] No key entered. Nothing was saved.
   pause
   exit /b 1
 )
 
-setx FENGLIN_LLM_API_KEY "%FENGLIN_LLM_API_KEY%" >nul
+setx FENGYU_LLM_API_KEY "%FENGYU_LLM_API_KEY%" >nul
 if errorlevel 1 (
   echo [ERROR] Could not save the user environment variable.
   pause

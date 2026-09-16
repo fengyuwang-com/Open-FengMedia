@@ -1,11 +1,22 @@
-<div class="fm-wrap">
-  <h1 class="fm-page-title">发布台</h1>
-  <p class="fm-page-sub">已完成打包（有 upload/）的项目排队区 · 本版只展示不执行发布（发布总开关纪律）</p>
-  <div class="fm-msg error" id="errBox"></div>
-  <div class="fm-empty" id="loading">正在加载待发布项目…</div>
-  <div id="list"></div>
+<div class="fm-wrap" style="max-width:720px;margin:0 auto">
+  <div class="fm-card fm-center-card">
+    <h1 class="fm-page-title" style="text-align:center"><%= t('publish.title') %></h1>
+    <p class="fm-page-sub" style="text-align:center"><%= t('publish.sub') %></p>
+    <div class="fm-msg error" id="errBox"></div>
+    <div class="fm-empty" id="loading"><%= t('publish.jsLoading') %></div>
+    <div id="list"></div>
+  </div>
 </div>
 <script>
+  var I18N = {
+    empty: <%- JSON.stringify(t('publish.empty')) %>,
+    readingDesc: <%- JSON.stringify(t('publish.readingDesc')) %>,
+    registerLabel: <%- JSON.stringify(t('publish.registerLabel')) %>,
+    btnOpenProject: <%- JSON.stringify(t('publish.btnOpenProject')) %>,
+    copy: <%- JSON.stringify(t('common.copy')) %>,
+    copied: <%- JSON.stringify(t('common.copied')) %>,
+    loadFail: <%- JSON.stringify(t('common.loadFail')) %>
+  };
 (function () {
   var errBox = document.getElementById('errBox');
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -24,31 +35,37 @@
     var list = (data.projects || []).filter(function (p) { return p.has && p.has['upload']; });
     var el = document.getElementById('list');
     if (!list.length) {
-      el.innerHTML = '<div class="fm-card"><div class="fm-empty">暂无待发布项目 —— 先去项目详情页勾选 package 阶段跑一次管线</div></div>';
+      el.innerHTML = '<div class="fm-empty">' + esc(I18N.empty) + '</div>';
       return;
     }
     list.forEach(function (p, i) {
       var enc = encodeURIComponent(p.name);
       var item = document.createElement('div');
-      item.className = 'fm-card';
-      item.style.animationDelay = (i * 0.06) + 's';
+      item.className = 'fm-pub-item';
       item.innerHTML =
-        '<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">' +
-        '<div style="flex:0 0 280px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--stone-100)">' +
+        '<div style="flex:0 0 220px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--stone-100)">' +
         '<img src="/api/projects/' + enc + '/thumb" style="width:100%;height:100%;object-fit:cover;display:block" alt="" ' +
         'onerror="this.style.display=\'none\'">' +
         '</div>' +
-        '<div style="flex:1;min-width:280px">' +
-        '<div style="font-family:var(--font-serif);font-weight:600;font-size:19px;margin-bottom:8px"><a href="/projects/' + enc + '" style="color:var(--ink);text-decoration:none">' + esc(p.name) + '</a></div>' +
-        '<div id="desc_' + i + '" style="font-family:var(--font-serif);color:var(--stone-600);font-size:14px;line-height:1.7;margin-bottom:14px">读取简介…</div>' +
-        '<div class="fm-section-label">登记发布（点头 = 同意上传，本版不在网页里执行）</div>' +
+        '<div style="flex:1;min-width:240px">' +
+        '<div style="font-family:var(--font-serif);font-weight:600;font-size:18px;margin-bottom:8px"><a href="/projects/' + enc + '" style="color:var(--ink);text-decoration:none">' + esc(p.name) + '</a></div>' +
+        '<div id="desc_' + i + '" style="font-family:var(--font-serif);color:var(--stone-600);font-size:14px;line-height:1.7;margin-bottom:10px">' + esc(I18N.readingDesc) + '</div>' +
+        '<div id="chips_' + i + '" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>' +
+        '<div class="fm-section-label">' + esc(I18N.registerLabel) + '</div>' +
         '<div class="fm-cmd"><span>python pipeline/step4_queue.py --project ' + esc(p.name) + '</span>' +
-        '<button data-copy="python pipeline/step4_queue.py --project ' + esc(p.name) + '">复制</button></div>' +
-        '</div></div>';
+        '<button data-copy="python pipeline/step4_queue.py --project ' + esc(p.name) + '">' + esc(I18N.copy) + '</button></div>' +
+        '<div style="margin-top:12px"><a class="fm-btn primary" href="/projects/' + enc + '">' + esc(I18N.btnOpenProject) + '</a></div>' +
+        '</div>';
       el.appendChild(item);
 
       fetch('/api/projects/' + enc).then(function (r) { return r.json(); }).then(function (d) {
-        if (((d.files.upload) || []).indexOf('upload/upload_data.json') >= 0) {
+        var ups = d.files && d.files.upload ? d.files.upload : [];
+        if (ups.length) {
+          document.getElementById('chips_' + i).innerHTML = ups.map(function (f) {
+            return '<span class="fm-pill chip">' + esc(f.split('/').pop()) + '</span>';
+          }).join('');
+        }
+        if (ups.indexOf('upload/upload_data.json') >= 0) {
           fetch(fileUrl(p.name, 'upload/upload_data.json')).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
             if (!j) return;
             if (j.title) item.querySelector('a[href="/projects/' + enc + '"]').textContent = j.title;
@@ -62,13 +79,13 @@
       var btn = ev.target.closest('button[data-copy]');
       if (!btn) return;
       navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(function () {
-        btn.textContent = '已复制 ✓';
-        setTimeout(function () { btn.textContent = '复制'; }, 2000);
+        btn.textContent = I18N.copied;
+        setTimeout(function () { btn.textContent = I18N.copy; }, 2000);
       });
     });
   }).catch(function (e) {
     document.getElementById('loading').style.display = 'none';
-    showError('加载失败：' + e.message);
+    showError(I18N.loadFail + e.message);
   });
 })();
 </script>

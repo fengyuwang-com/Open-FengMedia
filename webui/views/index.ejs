@@ -1,74 +1,101 @@
-<div class="home">
-  <section class="card big-actions">
-    <h2>🎬 今天干什么？点一个</h2>
-    <div class="btn-row">
-      <div class="big-btn">
-        <button onclick="runJob('script')">1. 写文案</button>
-        <select id="topicSel">
-          <option value="">自动取第一条待办选题</option>
+<div class="fm-wrap">
+  <h1 class="fm-page-title"><%= t('home.heading') %></h1>
+  <p class="fm-page-sub"><%= t('home.sub') %></p>
+
+  <div class="fm-actions3" style="margin-bottom:1rem">
+    <a class="fm-card" href="/videos" style="text-decoration:none;color:inherit">
+      <div class="fm-section-label"><%= t('home.cardPending') %></div>
+      <div style="font-size:2rem;font-weight:700"><%= stats.pendingVideos %></div>
+    </a>
+    <a class="fm-card" href="/calendar" style="text-decoration:none;color:inherit">
+      <div class="fm-section-label"><%= t('home.cardPublished') %></div>
+      <div style="font-size:2rem;font-weight:700"><%= stats.publishedVideos %></div>
+    </a>
+    <a class="fm-card" href="/leads" style="text-decoration:none;color:inherit">
+      <div class="fm-section-label"><%= t('home.cardLeads') %></div>
+      <div style="font-size:2rem;font-weight:700"><%= stats.leadsTotal === null ? '—' : stats.leadsTotal %></div>
+    </a>
+    <a class="fm-card" href="/topics" style="text-decoration:none;color:inherit">
+      <div class="fm-section-label"><%= t('home.cardTopics') %></div>
+      <div style="font-size:2rem;font-weight:700"><%= stats.topicsOpen %></div>
+    </a>
+  </div>
+
+  <section class="fm-card">
+    <div class="fm-section-label"><%= t('home.threeActions') %></div>
+    <div class="fm-actions3">
+      <div class="fm-action">
+        <button class="fm-btn primary" onclick="runJob('script')"><%= t('home.act1') %></button>
+        <select id="topicSel" class="fm-input">
+          <option value=""><%= t('home.autoFirstTopic') %></option>
           <% topics.forEach(function(t){ %>
             <option value="<%= t.id %>"><%= t.id %> · <%= t.title %></option>
           <% }); %>
         </select>
       </div>
-      <div class="big-btn">
-        <button onclick="runJob('video')">2. 做视频</button>
-        <select id="scriptSel">
-          <option value="">先选一篇文案</option>
+      <div class="fm-action">
+        <button class="fm-btn primary" onclick="runJob('video')"><%= t('home.act2') %></button>
+        <select id="scriptSel" class="fm-input">
+          <option value=""><%= t('home.pickScript') %></option>
           <% scripts.forEach(function(s){ %>
             <option value="<%= s %>"><%= s %></option>
           <% }); %>
         </select>
       </div>
-      <div class="big-btn">
-        <button onclick="runJob('publish')">3. 发布</button>
-        <select id="videoSel">
-          <option value="">先选一个成品</option>
+      <div class="fm-action">
+        <button class="fm-btn primary" onclick="runJob('publish')"><%= t('home.act3') %></button>
+        <select id="videoSel" class="fm-input">
+          <option value=""><%= t('home.pickVideo') %></option>
           <% items.forEach(function(v){ %>
             <option value="<%= v.video %>"><%= v.tid %> · <%= v.title %></option>
           <% }); %>
         </select>
       </div>
     </div>
-    <pre id="runLog" class="run-log" style="display:none"></pre>
+    <pre id="runLog" class="fm-cmd fm-runlog" style="display:none"></pre>
   </section>
 
-  <section class="card">
-    <h2>📁 videos/ 成品（共 <%= items.length %> 条，双击即播）</h2>
-    <% if (items.length === 0) { %>
-      <p class="muted">还没有成品，点上面的「2. 做视频」。</p>
-    <% } else { %>
-      <div class="video-grid">
-        <% items.forEach(function(v){ %>
-          <div class="video-card">
-            <video src="/v/<%= v.video %>" controls preload="metadata"></video>
-            <div class="video-title"><%= v.tid %> · <%= v.title %></div>
-            <div class="video-meta">
-              <% if (v.hasScript) { %><span>📝</span><% } %>
-              <% if (v.hasAudio) { %><span>🔊</span><% } %>
-              <span>🖼️×<%= v.images %></span>
-              <% if (v.published) { %><span class="badge">✅已发</span><% } else { %><span class="badge">⏳待发</span><% } %>
+  <div class="fm-section-label"><%= t('home.galleryLabel').replace('{n}', String(items.length)) %></div>
+  <% if (items.length === 0) { %>
+    <div class="fm-card"><div class="fm-empty"><%= t('home.emptyVideos') %></div></div>
+  <% } else { %>
+    <div class="fm-wall">
+      <% items.forEach(function(v){ %>
+        <div class="fm-pcard">
+          <div class="cover"><video src="/v/<%= v.video %>" controls preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;background:#141413"></video></div>
+          <div class="body">
+            <div class="name"><%= v.tid %> · <%= v.title %></div>
+            <div class="pills">
+              <% if (v.hasScript) { %><span class="fm-pill chip"><%= t('home.pillScript') %></span><% } %>
+              <% if (v.hasAudio) { %><span class="fm-pill chip"><%= t('home.pillAudio') %></span><% } %>
+              <span class="fm-pill chip">🖼️×<%= v.images %></span>
+              <% if (v.published) { %><span class="fm-pill ok"><%= t('home.pillPublished') %></span><% } else { %><span class="fm-pill wait"><%= t('home.pillPending') %></span><% } %>
             </div>
           </div>
-        <% }); %>
-      </div>
-    <% } %>
-  </section>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
 
-  <details class="card advanced">
-    <summary>▶ 高级（旧 7 页：作战地图/流水线/选题库/日历/打卡/Harness/视频产出）</summary>
-    <ul class="adv-links">
-      <li><a href="/pipeline">🎬 流水线状态</a></li>
-      <li><a href="/videos">📹 视频产出（旧版）</a></li>
-      <li><a href="/calendar">📅 内容日历</a></li>
-      <li><a href="/topics">📝 选题库</a></li>
-      <li><a href="/checkin">✅ 每日打卡</a></li>
-      <li><a href="/harness">🧠 AI Harness 控制台</a></li>
+  <details class="fm-card" style="margin-top:20px">
+    <summary style="cursor:pointer;font-weight:600;font-size:14px"><%= t('home.advSummary') %></summary>
+    <ul class="fm-adv-links">
+      <li><a href="/pipeline"><%= t('home.advPipeline') %></a></li>
+      <li><a href="/videos"><%= t('home.advVideos') %></a></li>
+      <li><a href="/calendar"><%= t('home.advCalendar') %></a></li>
+      <li><a href="/topics"><%= t('home.advTopics') %></a></li>
+      <li><a href="/checkin"><%= t('home.advCheckin') %></a></li>
+      <li><a href="/harness"><%= t('home.advHarness') %></a></li>
     </ul>
   </details>
 </div>
 
 <script>
+  var I18N = {
+    running: <%- JSON.stringify(t('home.jsRunning')) %>,
+    done: <%- JSON.stringify(t('home.jsDone')) %>,
+    fail: <%- JSON.stringify(t('home.jsFail')) %>
+  };
 async function runJob(action) {
   const target =
     action === 'script' ? document.getElementById('topicSel').value :
@@ -76,7 +103,7 @@ async function runJob(action) {
       document.getElementById('videoSel').value;
   const log = document.getElementById('runLog');
   log.style.display = 'block';
-  log.textContent = '跑起来了，别关页面…\n';
+  log.textContent = I18N.running;
   try {
     const r = await fetch('/api/run', {
       method: 'POST',
@@ -84,10 +111,10 @@ async function runJob(action) {
       body: JSON.stringify({ action, target }),
     });
     const data = await r.json();
-    log.textContent = (data.log || '') + '\n' + (data.error ? ('❌ ' + data.error) : '✅ 完成，刷新页面看新文件。');
+    log.textContent = (data.log || '') + '\n' + (data.error ? ('❌ ' + data.error) : I18N.done);
     if (data.success) setTimeout(() => location.reload(), 1500);
   } catch (e) {
-    log.textContent = '❌ 请求失败：' + e;
+    log.textContent = I18N.fail + e;
   }
 }
 </script>

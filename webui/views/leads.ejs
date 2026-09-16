@@ -1,0 +1,316 @@
+<section class="page-header">
+  <h1>🧲 <%= t('leads.title') %></h1>
+  <p class="muted"><%= t('leads.sub') %></p>
+</section>
+
+<div class="card" style="background:var(--rose-bg);margin-bottom:20px">
+  <p style="margin:0;font-size:0.9rem;font-weight:600;color:var(--rose-deep)">⚠ <%= t('leads.redline') %></p>
+</div>
+
+<% if (!dbReady) { %>
+<div class="card" style="text-align:center;padding:3rem">
+  <p style="font-size:1.2rem;color:var(--text-muted)">🗄️ <%= t('leads.emptyDb') %></p>
+</div>
+<% } else { %>
+
+<!-- ===== 爬取物人工裁决（pending 不算线索） ===== -->
+<details<% if (pendingSignals.length > 0) { %> open<% } %> style="margin-bottom:20px">
+  <summary style="cursor:pointer;font-weight:600"><%= t('leads.signalsTitle') %>（<%= pendingSignals.length %>）</summary>
+  <div class="card" style="margin-top:10px">
+    <% if (pendingSignals.length === 0) { %>
+      <p class="muted" style="margin:0"><%= t('leads.signalsEmpty') %></p>
+    <% } else { %>
+    <div class="table-scroll">
+    <table class="table" style="width:100%">
+      <thead><tr>
+        <th style="width:60px">#</th><th style="width:80px"><%= t('leads.labelPlatform') %></th>
+        <th><%= t('leads.labelSummary') %></th><th style="width:190px"></th>
+      </tr></thead>
+      <tbody>
+      <% for (const s of pendingSignals) { %>
+        <tr>
+          <td><code>S<%= s.id %></code></td>
+          <td><%= s.platform %>/<%= s.source_type %></td>
+          <td style="max-width:420px">
+            <%= s.author_handle ? '@' + s.author_handle + ' · ' : '' %><%= (s.raw_text || '').slice(0, 120) %>
+            <% if (/^https?:\/\//i.test(s.source_url || '')) { %><br><a href="<%= s.source_url %>" target="_blank" rel="noopener" style="font-size:0.8rem;word-break:break-all"><%= s.source_url %></a><% } %>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <form class="sig-form" data-id="<%= s.id %>" data-op="accept" style="display:inline">
+                <button type="submit" class="badge badge-green" style="border:none;cursor:pointer"><%= t('leads.btnAccept') %></button>
+              </form>
+              <form class="sig-form" data-id="<%= s.id %>" data-op="reject" style="display:inline">
+                <button type="submit" class="badge badge-neutral" style="border:none;cursor:pointer"><%= t('leads.btnReject') %></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+    </div>
+    <% } %>
+  </div>
+</details>
+
+<!-- ===== 筛选栏（服务端过滤：GET 提交到当前页，回填当前参数） ===== -->
+<form class="card" method="GET" action="/leads/pool" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+  <input id="leadFilterText" name="q" class="fm-input" type="search" placeholder="<%= t('leads.filterSearch') %>" value="<%= filter.q %>" style="flex:1;min-width:180px">
+  <select id="leadFilterStatus" name="status" class="fm-input" style="width:auto" onchange="this.form.submit()">
+    <option value=""<% if (!filter.status) { %> selected<% } %>><%= t('leads.filterAll') %></option>
+    <option value="new"<% if (filter.status === 'new') { %> selected<% } %>><%= t('leads.stNew') %></option>
+    <option value="qualified"<% if (filter.status === 'qualified') { %> selected<% } %>><%= t('leads.stQualified') %></option>
+    <option value="drafted"<% if (filter.status === 'drafted') { %> selected<% } %>><%= t('leads.odDraft') %></option>
+    <option value="contacted"<% if (filter.status === 'contacted') { %> selected<% } %>><%= t('leads.stContacted') %></option>
+  </select>
+  <label style="display:flex;gap:4px;align-items:center;font-size:0.85rem">
+    <input id="leadFilterEmail" name="email" type="checkbox" value="1"<% if (filter.email) { %> checked<% } %> onchange="this.form.submit()"> <%= t('leads.filterEmail') %>
+  </label>
+  <button type="submit" class="btn"><%= t('leads.filterApply') %></button>
+  <span id="leadFilterCount" class="muted" style="font-size:0.8rem"><%= t('leads.filterCount', { total: counts.pool, page: pager.page, pages: pager.totalPages }) %></span>
+</form>
+
+<!-- ===== 三态看板 ===== -->
+<div id="leadBoard" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
+
+  <!-- 列 1：意向池 -->
+  <div class="card">
+    <h2 style="font-size:1rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <%= t('leads.colPool') %><span class="badge badge-neutral"><%= counts.pool %></span>
+    </h2>
+    <% if (board.pool.length === 0) { %>
+      <p class="muted" style="font-size:0.85rem"><%= t('leads.emptyPool') %></p>
+    <% } else { %>
+      <% for (const l of board.pool) { %>
+      <div class="lead-card" data-status="<%= l.status %>" data-email="<%= l.author_contact ? '1' : '' %>" data-search="<%= ((l.summary||'')+' '+(l.author_contact||'')+' '+(l.tag||'')+' '+(l.code||'')).replace(/"/g,'&quot;').slice(0,200) %>" style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.85rem">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+          <strong><%= l.code %> · <%= l.platform %>/<%= l.source_type %></strong>
+          <span class="badge badge-<%= l.status === 'qualified' ? 'primary' : 'yellow' %>"><%= l.status === 'qualified' ? t('leads.stQualified') : t('leads.stNew') %></span>
+        </div>
+        <p style="margin:6px 0 4px"><%= (l.summary || '—').slice(0, 160) %></p>
+        <p class="muted" style="margin:0 0 6px;font-size:0.75rem">
+          <%= l.tag %> · <%= t('leads.labelIntent') %>: <%= l.intent_score ?? '—' %> · <%= t('leads.labelFit') %>: <%= l.fit_score ?? '—' %>
+          <% if (l.author_contact) { %> · ✉ <%= l.author_contact %><% } %>
+        </p>
+        <% if (/^https?:\/\//i.test(l.source_url || '')) { %><a href="<%= l.source_url %>" target="_blank" rel="noopener" style="font-size:0.75rem;word-break:break-all"><%= l.source_url %></a><br><% } %>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <form class="lead-score" data-id="<%= l.id %>" style="display:flex;gap:4px;flex-wrap:wrap">
+            <input name="intent_score" type="number" min="0" max="100" placeholder="意向" aria-label="<%= t('leads.labelIntent') %>" style="width:62px" value="<%= l.intent_score ?? '' %>">
+            <input name="fit_score" type="number" min="0" max="100" placeholder="匹配" aria-label="<%= t('leads.labelFit') %>" style="width:62px" value="<%= l.fit_score ?? '' %>">
+            <button type="submit" title="<%= t('leads.btnScore') %> → 🔍"><%= t('leads.btnScore') %></button>
+          </form>
+          <form class="lead-op" data-id="<%= l.id %>" data-op="draft" style="display:inline">
+            <button type="submit" title="draft → 📝"><%= t('leads.btnDraft') %></button>
+          </form>
+          <form class="lead-drop" data-id="<%= l.id %>" style="display:inline">
+            <button type="submit" class="badge badge-red" style="border:none;cursor:pointer"><%= t('leads.btnDrop') %></button>
+          </form>
+        </div>
+      </div>
+      <% } %>
+    <% } %>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:600"><%= t('leads.btnRegister') %></summary>
+      <form class="lead-register" style="display:grid;gap:8px;margin-top:10px;font-size:0.85rem">
+        <input name="platform" required placeholder="<%= t('leads.labelPlatform') %>" aria-label="<%= t('leads.labelPlatform') %>">
+        <input name="source_url" placeholder="<%= t('leads.labelSourceUrl') %>" aria-label="<%= t('leads.labelSourceUrl') %>">
+        <textarea name="summary" rows="3" placeholder="<%= t('leads.labelSummary') %>" aria-label="<%= t('leads.labelSummary') %>"></textarea>
+        <input name="tag" placeholder="<%= t('leads.labelTag') %>" aria-label="<%= t('leads.labelTag') %>">
+        <button type="submit"><%= t('leads.btnRegister') %></button>
+      </form>
+    </details>
+    <!-- ===== 分页条（服务端渲染，保留 q/status/email 参数） ===== -->
+    <% if (pager.totalPages > 1) { %>
+    <div class="lead-pager" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;font-size:0.85rem">
+      <% if (pager.page > 1) { %>
+        <a class="btn" href="<%= pager.prevUrl %>"><%= t('leads.pagePrev') %></a>
+      <% } else { %>
+        <span class="btn" aria-disabled="true" style="opacity:.45;pointer-events:none"><%= t('leads.pagePrev') %></span>
+      <% } %>
+      <span class="muted"><%= t('leads.pageInfo', { page: pager.page, pages: pager.totalPages }) %></span>
+      <% if (pager.page < pager.totalPages) { %>
+        <a class="btn" href="<%= pager.nextUrl %>"><%= t('leads.pageNext') %></a>
+      <% } else { %>
+        <span class="btn" aria-disabled="true" style="opacity:.45;pointer-events:none"><%= t('leads.pageNext') %></span>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- 列 2：待发箱 -->
+  <div class="card">
+    <h2 style="font-size:1rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <%= t('leads.colOutbox') %><span class="badge badge-neutral"><%= counts.outbox %></span>
+    </h2>
+    <% if (board.outbox.length === 0) { %>
+      <p class="muted" style="font-size:0.85rem"><%= t('leads.emptyOutbox') %></p>
+    <% } else { %>
+      <% for (const l of board.outbox) { const o = outreachByLead.get(l.id); %>
+      <div class="lead-card" data-status="<%= o && o.status === 'approved' ? 'approved' : 'drafted' %>" data-email="<%= l.author_contact ? '1' : '' %>" data-search="<%= ((l.summary||'')+' '+(l.author_contact||'')+' '+(l.code||'')).replace(/"/g,'&quot;').slice(0,200) %>" style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.85rem">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+          <strong><%= l.code %> · <%= l.platform %></strong>
+          <span class="badge badge-<%= o && o.status === 'approved' ? 'green' : 'yellow' %>"><%= o && o.status === 'approved' ? t('leads.odApproved') : t('leads.odDraft') %></span>
+        </div>
+        <p style="margin:6px 0 4px"><%= l.summary || '—' %></p>
+        <% if (o) { %>
+        <p class="muted" style="margin:0 0 6px;font-size:0.75rem"><%= o.draft_id %> · <%= o.channel %><%= o.subject ? ' · ' + o.subject : '' %></p>
+        <% } %>
+        <% if (!o || o.status === 'draft') { %>
+        <form class="lead-op" data-id="<%= l.id %>" data-op="approve" style="display:inline">
+          <button type="submit" title="<%= t('leads.approveNote') %>"><%= t('leads.btnApprove') %></button>
+        </form>
+        <% } %>
+        <% if (o && o.status === 'approved') { %>
+        <form class="lead-op" data-id="<%= l.id %>" data-op="mark-sent" style="display:inline">
+          <button type="submit" title="<%= t('leads.jsConfirmMarkSent') %>"><%= t('leads.btnMarkSent') %></button>
+        </form>
+        <% } %>
+      </div>
+      <% } %>
+    <% } %>
+  </div>
+
+  <!-- 列 3：已触达 -->
+  <div class="card">
+    <h2 style="font-size:1rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <%= t('leads.colTouched') %><span class="badge badge-neutral"><%= counts.touched %></span>
+    </h2>
+    <% if (board.touched.length === 0) { %>
+      <p class="muted" style="font-size:0.85rem"><%= t('leads.emptyTouched') %></p>
+    <% } else { %>
+      <% for (const l of board.touched) { const o = outreachByLead.get(l.id); %>
+      <div class="lead-card" data-status="contacted" data-email="<%= l.author_contact ? '1' : '' %>" data-search="<%= ((l.summary||'')+' '+(l.author_contact||'')+' '+(l.code||'')).replace(/"/g,'&quot;').slice(0,200) %>" style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.85rem">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+          <strong><%= l.code %> · <%= l.platform %></strong>
+          <span class="badge badge-green"><%= t('leads.stContacted') %></span>
+        </div>
+        <% if (o) { %>
+        <p class="muted" style="margin:6px 0;font-size:0.75rem">
+          <%= o.draft_id %> · <%= o.channel %><%= o.sent_by ? ' · ' + t('leads.labelSentBy') + ': ' + o.sent_by : '' %><%= o.sent_at ? ' · ' + o.sent_at.slice(0, 10) : '' %>
+        </p>
+        <p style="margin:0;font-size:0.8rem">
+          <%= t('leads.receiptLabel') %>
+          <span class="badge badge-<%= o.receipt_status === 'replied' ? 'green' : o.receipt_status === 'bounced' ? 'red' : 'neutral' %>"><%= o.receipt_status === 'replied' ? t('leads.rcReplied') : o.receipt_status === 'bounced' ? t('leads.rcBounced') : o.receipt_status === 'no_reply' ? t('leads.rcNoReply') : t('leads.rcNone') %></span>
+        </p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <form class="lead-op" data-id="<%= l.id %>" data-op="receipt" data-receipt="replied" style="display:inline">
+            <button type="submit"><%= t('leads.rcReplied') %></button>
+          </form>
+          <form class="lead-op" data-id="<%= l.id %>" data-op="receipt" data-receipt="bounced" style="display:inline">
+            <button type="submit"><%= t('leads.rcBounced') %></button>
+          </form>
+          <form class="lead-op" data-id="<%= l.id %>" data-op="receipt" data-receipt="no_reply" style="display:inline">
+            <button type="submit"><%= t('leads.rcNoReply') %></button>
+          </form>
+        </div>
+        <% } else { %>
+        <p class="muted" style="margin:6px 0 0;font-size:0.75rem"><%= l.summary || '—' %></p>
+        <% } %>
+      </div>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+<% } %>
+
+<script>
+(function () {
+  var I18N = {
+    confirmApprove: <%- JSON.stringify(t('leads.jsConfirmApprove')) %>,
+    confirmDrop: <%- JSON.stringify(t('leads.jsConfirmDrop')) %>,
+    confirmMarkSent: <%- JSON.stringify(t('leads.jsConfirmMarkSent')) %>,
+    drafted: <%- JSON.stringify(t('leads.jsDrafted')) %>,
+    fail: <%- JSON.stringify(t('leads.jsFail')) %>,
+    unknown: <%- JSON.stringify(t('leads.jsUnknownError')) %>
+  };
+
+  function post(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    });
+  }
+  function fail(x) { alert(I18N.fail + (x.j && x.j.error ? x.j.error : I18N.unknown)); }
+
+  // 登记
+  var reg = document.querySelector('.lead-register');
+  if (reg) reg.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    post('/api/leads', {
+      platform: reg.platform.value.trim(), source_url: reg.source_url.value.trim(),
+      summary: reg.summary.value.trim(), tag: reg.tag.value.trim(), source_type: 'post'
+    }).then(function (x) { if (x.ok) location.reload(); else fail(x); })
+      .catch(function (e) { alert(I18N.fail + e.message); });
+  });
+
+  // 评估打分 → qualified
+  document.querySelectorAll('.lead-score').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      post('/api/leads/' + f.getAttribute('data-id') + '/score', {
+        intent_score: Number(f.intent_score.value), fit_score: Number(f.fit_score.value), score_method: 'human'
+      }).then(function (x) { if (x.ok) location.reload(); else fail(x); })
+        .catch(function (e) { alert(I18N.fail + e.message); });
+    });
+  });
+
+  // 丢弃（原因必填）
+  document.querySelectorAll('.lead-drop').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var reason = prompt(I18N.confirmDrop, '');
+      if (!reason || !reason.trim()) return;
+      post('/api/leads/' + f.getAttribute('data-id') + '/drop', { drop_reason: reason.trim() })
+        .then(function (x) { if (x.ok) location.reload(); else fail(x); })
+        .catch(function (e) { alert(I18N.fail + e.message); });
+    });
+  });
+
+  // 点头 / 标已触达 / 回执（draft 有独立处理器，这里跳过）
+  document.querySelectorAll('.lead-op').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var op = f.getAttribute('data-op'), id = f.getAttribute('data-id');
+      if (op === 'draft') return;
+      if (op === 'approve' && !confirm(I18N.confirmApprove)) return;
+      if (op === 'mark-sent' && !confirm(I18N.confirmMarkSent)) return;
+      var url = '/api/leads/' + id + '/' + op;
+      var body = {};
+      if (op === 'mark-sent') body = { sent_by: 'human:fengyu' };
+      if (op === 'receipt') body = { receipt_status: f.getAttribute('data-receipt') };
+      post(url, body).then(function (x) { if (x.ok) location.reload(); else fail(x); })
+        .catch(function (e) { alert(I18N.fail + e.message); });
+    });
+  });
+
+  // 起草：模板占位文案 → outbox 草稿 → 待发箱（draft 状态，只起草不发送）
+  document.querySelectorAll('.lead-op[data-op="draft"]').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = f.getAttribute('data-id');
+      post('/api/leads/' + id + '/draft', {
+        channel: 'email', subject: '', body: '（模板占位：首次触达一段式文案，发出前由丰羽在草稿文件里改写。）'
+      }).then(function (x) {
+        if (x.ok) { alert(I18N.drafted + x.j.draftId); location.reload(); } else fail(x);
+      }).catch(function (e) { alert(I18N.fail + e.message); });
+    });
+  });
+
+  // 爬取物裁决
+  document.querySelectorAll('.sig-form').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var op = f.getAttribute('data-op');
+      var reason = '';
+      if (op === 'reject') { reason = prompt(I18N.confirmDrop, '') || ''; }
+      post('/api/signals/' + f.getAttribute('data-id') + '/' + op, op === 'reject' ? { reason: reason } : {})
+        .then(function (x) { if (x.ok) location.reload(); else fail(x); })
+        .catch(function (e) { alert(I18N.fail + e.message); });
+    });
+  });
+})();
+</script>

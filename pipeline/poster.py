@@ -56,11 +56,11 @@ def build_html(script: dict) -> str:
 </style></head>
 <body><div class="frame">
   <span class="dots"></span>
-  <div class="chrome"><span>丰林 ｜ 判断力值钱</span><span>判断力系列</span></div>
+  <div class="chrome"><span>丰羽 ｜ 判断力值钱</span><span>判断力系列</span></div>
   <div class="badge">__WORD__</div>
   <h1>__TITLE__</h1>
   <div class="sub">__SUB__</div>
-  <div class="foot"><b>丰林 ｜ 判断力值钱</b><span class="end">END</span></div>
+  <div class="foot"><b>丰羽 ｜ 判断力值钱</b><span class="end">END</span></div>
 </div>
 <script>
   // 测距防裁字：内容超高就整体缩字号，绝不裁底部签名

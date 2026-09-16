@@ -85,7 +85,7 @@ async def upload(video_path: str, title: str, desc: str, tags: str = ""):
         return True
 
 if __name__ == "__main__":
-    video = sys.argv[1] if len(sys.argv) > 1 else r"C~/Vids/VideoToEdit/01-雷军那么好为什么总被骂.mp4"
+    video = sys.argv[1] if len(sys.argv) > 1 else r"~/Vids/VideoToEdit/01-雷军那么好为什么总被骂.mp4"
     title = sys.argv[2] if len(sys.argv) > 2 else "雷军那么好为什么总被骂【测试】"
     desc = sys.argv[3] if len(sys.argv) > 3 else "雷军为什么总被骂？是因为他做错了什么，还是因为他是雷军？"
     tags = sys.argv[4] if len(sys.argv) > 4 else "雷军,小米"

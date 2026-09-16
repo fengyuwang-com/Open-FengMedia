@@ -463,13 +463,51 @@ async def auto_publish(page, video, timeout_s=120):
         ok = await page.locator('text=稿件投递成功').count()
         if ok > 0:
             print("  [OK] ★ 稿件投递成功 —— 全自动确认", flush=True)
-            _mark_published(video, "auto: 稿件投递成功")
+            bvid = _backfill_bvid(video, page.url, video.get("title", ""))
+            _mark_published(video, "auto: 稿件投递成功", bvid)
             return True
     print("  [WARN] 未检测到「稿件投递成功」，可能需要人工介入", flush=True)
     return False
 
-def _mark_published(video, note):
-    """发表成功后按 harness_id 或文件路径精确写回发布状态。"""
+def _backfill_bvid(video, page_url="", title=""):
+    """投稿成功后回填 BV 号（2026-09-09 焊：以前只记成功信号不记BV，丢号根因）。
+
+    顺序：1) 成功页 URL 里直接带 BV 则取；2) 按标题调 B站 search/type 只读匹配。
+    失败只告警不阻断，丰羽可从创作中心抄后手动补 bvid 字段。
+    """
+    import re
+    import urllib.request
+    import urllib.parse
+    # 1) URL 直取
+    m = re.search(r"BV[a-zA-Z0-9]{10}", page_url or "")
+    if m:
+        return m.group(0)
+    # 2) 标题只读搜（取第一条标题高度重合的结果，不硬凑）
+    if not title:
+        return ""
+    try:
+        q = urllib.parse.quote(title[:20])
+        url = f"https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword={q}&page=1&page_size=5"
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+            "Referer": "https://search.bilibili.com",
+        })
+        import json as _json
+        d = _json.load(urllib.request.urlopen(req, timeout=15))
+        if d.get("code") != 0:
+            return ""
+        norm = re.sub(r"\W+", "", title)
+        for it in d.get("data", {}).get("result", []):
+            t = re.sub(r"<[^>]+>", "", it.get("title", ""))
+            if it.get("bvid") and (re.sub(r"\W+", "", t) in norm or norm in re.sub(r"\W+", "", t)):
+                return it["bvid"]
+    except Exception as e:
+        print(f"  [WARN] BV 回填搜索失败: {e}", flush=True)
+    return ""
+
+
+def _mark_published(video, note, bvid=""):
+    """发表成功后按 harness_id 或文件路径精确写回发布状态（含 bvid 回填）。"""
     try:
         data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
         target = next((item for item in data["videos"]
@@ -480,6 +518,11 @@ def _mark_published(video, note):
             return
         target["published"] = True
         target["published_note"] = note
+        if bvid:
+            target["bvid"] = bvid
+            print(f"  [OK] BV 已回填: {bvid}", flush=True)
+        elif not target.get("bvid"):
+            print("  [WARN] BV 未取到：请从 B站创作中心复制链接后补 bvid 字段", flush=True)
         DATA_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         print("  [OK] upload_data.json 已标记 published", flush=True)
     except Exception as e:
@@ -491,7 +534,8 @@ async def wait_for_publish(page, video, timeout_s=600):
         await page.wait_for_timeout(500)
         cnt = await page.locator('text=稿件投递成功').count()
         if cnt > 0 or "success" in page.url:
-            _mark_published(video, "manual: 丰林确认稿件投递成功")
+            bvid = _backfill_bvid(video, page.url, video.get("title", ""))
+            _mark_published(video, "manual: 丰羽确认稿件投递成功", bvid)
             print("  [OK] ★ 稿件投递成功 —— 进入下一条", flush=True)
             return True
     print("  [WARN] 等待发表超时（10分钟）", flush=True)

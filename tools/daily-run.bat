@@ -1,57 +1,32 @@
 @echo off
 chcp 65001 >nul 2>&1
-title FengMedia A线全自动流水线
+title FengMedia A线全自动流水线（每日任务外壳）
 echo ============================================
 echo   FengMedia A线全自动流水线
 echo   %date% %time%
 echo ============================================
 echo.
+echo [INFO] 本脚本只是 pipeline/run_all.py --full 的定时任务外壳。
+echo [INFO] 真正的阶段链在 run_all.py 里维护（step0爬取→step1文案→step1b配图
+echo [INFO]  →step2语音→step3c成片→step8镜像→step4登记→step5发布→step6回流→step7嵌入），
+echo [INFO] 改链只改 run_all.py，本文件不动——两边永远对齐，禁另起第二链路。
+echo.
+echo [WARN] B站 cookie 会过期，过期=停摆。跑之前先登记当前 cookie 有效期（见 todo 无人值守条）。
+echo.
 
 cd /d "%~dp0.."
 
-echo [1/4] 爬热点选题...
-python pipeline/step0_crawl.py "雷军,小米,财经热点,商业"
+python pipeline/run_all.py --full
 if errorlevel 1 (
-    echo [WARN] 爬虫失败，使用已有 topics.json
-)
-
-echo.
-echo [2/4] 生成脚本...
-python pipeline/step1_script.py
-if errorlevel 1 (
-    echo [ABORT] 脚本生成失败
+    echo.
+    echo [ABORT] run_all --full 失败，查上方日志定位阶段
     pause
     exit /b 1
 )
-
-echo.
-echo [3/4] TTS语音合成...
-REM 从 output 目录找最新 tid
-for /f "delims=" %%i in ('dir /b /od pipeline\output\t* 2^>nul') do set LATEST_TID=%%i
-echo 最新选题: %LATEST_TID%
-python pipeline/step2_tts.py %LATEST_TID%
-if errorlevel 1 (
-    echo [ABORT] TTS失败
-    pause
-    exit /b 1
-)
-
-echo.
-echo [4/4] 合成视频...
-python pipeline/step3_render.py %LATEST_TID%
-if errorlevel 1 (
-    echo [ABORT] 渲染失败
-    pause
-    exit /b 1
-)
-
-echo.
-echo [登记] 进发布队列...
-python pipeline/step4_queue.py %LATEST_TID%
 
 echo.
 echo ============================================
-echo   全部完成！视频: pipeline/output/%LATEST_TID%/final.mp4
+echo   全部完成（含回流+网站嵌入）
 echo   下一步: AUTO_PUBLISH=1 python tools/social-auto-upload/batch_upload_v4_cover_api.py
 echo ============================================
 pause

@@ -43,6 +43,11 @@ def get_duration(voice: Path) -> float:
 
 
 def parse_sections(script: str) -> list[dict]:
+    """解析 ## 分段；每段带 kind：talk（数字人出镜）/ aivideo（AI 生成视频）/ ppt（默认）。
+
+    标记法：在段首行写 `> kind: talk` 或正文行 `[talk]` 前缀即切换本段 kind；
+    不写标记一律 ppt——老脚本零改动可跑，B 线/生视频接上后按 kind 分流渲染。
+    """
     secs = []
     cur = None
     for ln in script.splitlines():
@@ -50,8 +55,17 @@ def parse_sections(script: str) -> list[dict]:
         if s.startswith("## "):
             if cur:
                 secs.append(cur)
-            cur = {"name": s[3:], "lines": []}
+            cur = {"name": s[3:], "lines": [], "kind": "ppt"}
+        elif cur and s.startswith("> kind:"):
+            kind = s.split(":", 1)[1].strip().lower()
+            if kind in ("talk", "aivideo", "ppt"):
+                cur["kind"] = kind
         elif cur and s and not s.startswith(("#", ">", "|", "---")):
+            if s.startswith(("[talk]", "[aivideo]", "[ppt]")):
+                cur["kind"] = s[1:s.index("]")]
+                s = s[s.index("]") + 1:].strip()
+                if not s:
+                    continue
             cur["lines"].append(s)
     if cur:
         secs.append(cur)
@@ -79,9 +93,12 @@ def build_html(tid: str, title: str, sections: list[dict], duration: float,
         dur = per
         color = COLORS[i % len(COLORS)]
         name = sec["name"][:22].replace("'", "\\'").replace('"', '\\"')
+        kind = sec.get("kind", "ppt")
 
         # 背景：优先用 step1b 下载的纯背景图 (images/_bg/bg_XX.jpg, 不含文字)
         # 找不到再退化到叠了字的 section_XX 卡, 最后纯色渐变
+        # talk/aivideo 段：PPT 背景只做垫底占位，等数字人底板/生视频接上后按
+        # kind_manifest.json 的起止时间替换本段画面，字幕轨时间轴不变。
         bg_dir = img_dir / "_bg"
         bg_imgs = list(bg_dir.glob(f"bg_{i:02d}_*.jpg")) if bg_dir.exists() else []
         if bg_imgs:
@@ -120,8 +137,9 @@ def build_html(tid: str, title: str, sections: list[dict], duration: float,
             )
 
         # clip: 背景 + 顶部标题(动态层) + 底部逐句字幕(动态层)
+        # data-kind 给后期替换用：talk/aivideo 段按 kind_manifest.json 起止时间换画面
         clips_html.append(f'''
-    <div id="clip{i}" class="clip" data-start="{start:.2f}" data-duration="{dur:.2f}" data-track-index="{i + 1}"
+    <div id="clip{i}" class="clip" data-kind="{kind}" data-start="{start:.2f}" data-duration="{dur:.2f}" data-track-index="{i + 1}"
          style="position:absolute;inset:0">
       {bg}
       <div style="position:absolute;top:80px;left:0;right:0;text-align:center;padding:0 100px">
@@ -200,6 +218,19 @@ def generate_and_render(tid: str) -> Path | None:
     print(f"[INFO] {len(sections)} 段, {duration:.0f}s, {title[:30]}")
 
     html = build_html(tid, title, sections, duration, d / "images")
+
+    # kind 替换清单：talk/aivideo 段起止时间，后期按此替换画面（字幕轨不动）
+    n = len(sections)
+    per = duration / n if n else duration
+    manifest = [
+        {"index": i, "name": sec["name"], "kind": sec.get("kind", "ppt"),
+         "start": round(i * per, 2), "end": round((i + 1) * per, 2)}
+        for i, sec in enumerate(sections)
+    ]
+    (d / "kind_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    n_special = sum(1 for m in manifest if m["kind"] != "ppt")
+    print(f"[INFO] kind_manifest.json: {n_special} 段待替换(talk/aivideo)")
 
     # 写到 HyperFrames 根 composition (render 默认渲染它)
     (VIDS / "index.html").write_text(html, encoding="utf-8")

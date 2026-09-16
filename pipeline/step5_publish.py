@@ -174,7 +174,7 @@ def publish_newsletter(tid: str, meta: dict, dry_run: bool = False) -> bool:
     """通过 Listmonk API 发送 newsletter（session-based auth）。"""
     print("[..] 发送 Newsletter ...")
 
-    listmonk_pass = os.environ.get("LISTMONK_PASSWORD") or os.environ.get("LISTMONK_API_PASSWORD", "<你的口令>")
+    listmonk_pass = os.environ.get("LISTMONK_PASSWORD") or os.environ.get("LISTMONK_API_PASSWORD", "")
     listmonk_url = os.environ.get("LISTMONK_URL", "http://localhost:9000")
     listmonk_user = os.environ.get("LISTMONK_USERNAME", "admin")
 
@@ -207,7 +207,7 @@ def publish_newsletter(tid: str, meta: dict, dry_run: bool = False) -> bool:
     import requests as req
     listmonk_url = os.environ.get("LISTMONK_URL", "http://localhost:9000")
     listmonk_user = os.environ.get("LISTMONK_USERNAME", "admin")
-    listmonk_pass = os.environ.get("LISTMONK_PASSWORD", "<你的口令>")
+    listmonk_pass = os.environ.get("LISTMONK_PASSWORD", "")
 
     try:
         s = req.Session()

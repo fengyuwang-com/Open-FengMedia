@@ -11,7 +11,7 @@
 ### 0. 页面上每个字都必须中文且有用（废话清扫）
 - 英文装饰语（FIELD NOTE / PLAYBOOK / CUT 01 / WHY / RECAP / MANIFESTO / TAKEAWAYS…）一律删或译成中文——用户原话："你英文的那个标题拿来干嘛呢？"
 - 页面禁授权文字（CC BY/证书），授权落 `ppt/assets/credits.json`
-- chrome 白名单：左上章节中文名、右上页码 NN / NN、署名"丰林 ｜ 判断力值钱"、收尾 END，别的一概不出现
+- chrome 白名单：左上章节中文名、右上页码 NN / NN、署名"丰羽 ｜ 判断力值钱"、收尾 END，别的一概不出现
 
 ## 与 guizang 原版的三条差异（视频优先铁律）
 
@@ -32,7 +32,7 @@
 
 ### 1.5 chrome 净化（2026-09-06 用户反馈）
 - 右上角只留页码（如 `03 / 07`），**不带 "SS"、不带日期**。
-- 署名只写"丰林 ｜ 判断力值钱"，**不加 "· F" 等看不懂的缩写**；收尾右角落写 END。
+- 署名只写"丰羽 ｜ 判断力值钱"，**不加 "· F" 等看不懂的缩写**；收尾右角落写 END。
 - 页面上任何"作者自己懂、观众看不懂"的元素一律删除（用户原话：风铃后面加个F是什么意思？）。
 
 ### 2. 页面上不出现授权文字
@@ -46,9 +46,10 @@
 - 大片空白区优先放大图，而不是留白+小字。
 - 图与字**必须分栏（grid）分区**，禁止叠放。
 
-## 与管线的接口
+## 与管线的接口（2026-09-09 现状）
 - deck 每页 `<section class="slide" data-layout=...>`，管线 `shoot_slides.py` 分层截图
   （底图 + [data-anim] 元素透明 PNG），`make_project.py` 场景化重放入场动画。
+- 渲染分流标记：文案段 `> kind: talk|aivideo` 的段，deck 对应页照常做 PPT 垫底（后期按 `kind_manifest.json` 起止换画面，字幕不动）——PPT 垫底永远有，不怕替换失败。
 - 每页仍是 guizang 版式语言（瑞士风/安全橙/点阵装饰），references/ 与 scripts/（validator）照用。
 - 新项目 deck 从本项目上一条片子的 index.html 复制改内容，不要从 guizang 原模板重排。
 - 配图事实标准（v8《平台杀熟》验证）：Wikimedia Commons API 搜图（`gsrsearch=关键词 filetype:bitmap` 防搜出 PDF，

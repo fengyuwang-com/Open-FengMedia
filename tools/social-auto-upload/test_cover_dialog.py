@@ -9,8 +9,8 @@ COOKIE_LIST = json.loads(ACCOUNT_FILE.read_text(encoding="utf-8"))["cookie_info"
 cookie_dict = {c["name"]: c["value"] for c in COOKIE_LIST}
 COOKIES_PW = [{"name": c["name"], "value": c["value"], "domain": ".bilibili.com", "path": "/"} for c in COOKIE_LIST]
 csrf = cookie_dict.get("bili_jct", "")
-VIDEO = r"C~/Vids/VideoToEdit/03-武汉热干面怎么就翻车了.mp4"
-COVER = r"C~/Vids/VideoToEdit/03-封面-热干面翻车.jpg"
+VIDEO = r"~/Vids/VideoToEdit/03-武汉热干面怎么就翻车了.mp4"
+COVER = r"~/Vids/VideoToEdit/03-封面-热干面翻车.jpg"
 
 def upload_cover_api(path):
     with open(path, "rb") as f:

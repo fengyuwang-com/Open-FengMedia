@@ -1,7 +1,7 @@
 # 零Key纯GUI计划 —— 所有创作环节"出Prompt→贴在线免费模型→贴回"全清单
 
 > 2026-09-07 定稿。审计结论：整条 v8/v9 管线（文案→TTS→配图→渲染→海报→上传包）**没有任何环节必须持 API key**；
-> 唯一要 key 的 `fenglin_harness.py`（老全自动链）已被项目制 `run_all.py` 绕开。
+> 唯一要 key 的 `fengyu_harness.py`（老全自动链）已被项目制 `run_all.py` 绕开。
 > 本计划 = 把"人肉去 DeepSeek 网页贴 Prompt"这件事**产品化**：每个创作环节一个标准 Prompt 模板 + WebUI 一键出/一键贴回。
 > 目标：**不接 key、不花钱，用网上免费版模型（DeepSeek/通义/Kimi/豆包网页）跑通全部创作智能环节。**
 
@@ -13,7 +13,7 @@
 
 ```markdown
 # 角色
-你是丰林（财经自媒体"丰林 ｜ 判断力值钱"）的<环节角色>。
+你是丰羽（财经自媒体"丰羽 ｜ 判断力值钱"）的<环节角色>。
 
 # 素材
 <粘贴区：{{TOPIC}} / {{SCRIPT}} / {{PACK}} 等占位符>
@@ -70,9 +70,9 @@
 
 | # | 任务 | 模板文件 | 进 / 出 | 贴回校验 | 级别 |
 |---|------|---------|---------|---------|------|
-| C1 | 口播→deck 7页总结层 JSON | `deck_copy.md` | 文案.md → S01/S03/S04/S06/S07 各页金句字段 JSON | JSON schema+字数上限校验（封面词>行、总结层≠口播原话） | ⬜ P0（取代手写 `_gen5decks.py` 的 PROJECTS 字典） |
-| C2 | 封面大词候选：3个≤8字封面词 | `cover_word.md` | 标题+开场 → 3候选 | ≤8字 | ⬜ P1 |
-| C3 | 配图关键词：为每页出 Wikimedia 搜索词 | `image_keywords.md` | deck结构 → 每页1-2个搜索词 | 词表格式 | ⬜ P1 |
+| P1 | 口播→deck 7页总结层 JSON | `deck_copy.md` | 文案.md → S01/S03/S04/S06/S07 各页金句字段 JSON | JSON schema+字数上限校验（封面词>行、总结层≠口播原话） | ⬜ P0（取代手写 `_gen5decks.py` 的 PROJECTS 字典） |
+| P2 | 封面大词候选：3个≤8字封面词 | `cover_word.md` | 标题+开场 → 3候选 | ≤8字 | ⬜ P1 |
+| P3 | 配图关键词：为每页出 Wikimedia 搜索词 | `image_keywords.md` | deck结构 → 每页1-2个搜索词 | 词表格式 | ⬜ P1 |
 
 ### D. 发布层（成片 → 各平台物料）
 
@@ -102,7 +102,7 @@
 | F2 | 模板热加载 | ~~需新建~~ **审计确认已满足**：`project-api.ts` 的 `readIfExists(TEMPLATE)` 本来就在每请求内读取，改模板文件即时生效，无需任何改动 | ✅已有 |
 | F3 | 贴回历史留痕 | 每次贴回落 `content/prompts/<任务>/<日期>_<slug>.md`，可回溯可复跑 | P1 |
 | F4 | 一键跳转在线模型 | 按钮组：DeepSeek chat / 通义 / Kimi / 豆包网页版（纯前端 open 新窗，不碰任何 API） | P0 |
-| F5 | 老 harness 半自动改造（最低优先级） | `fenglin_harness.py` 的 LLM 调用改为：Prompt 写入任务目录 → 轮询等待人工贴回 → 继续 step1b~step4。**约束：`harness-store.ts` 的 `FENGLIN_LLM_API_KEY` 取 key 路径、`/harness` 状态页、`/api/harness/status` 端点一律不许动；BYOK 是独立通道，本计划全部任务与它零交集**。不走这条链之前不动它 | P2 |
+| F5 | 老 harness 半自动改造（最低优先级） | `fengyu_harness.py` 的 LLM 调用改为：Prompt 写入任务目录 → 轮询等待人工贴回 → 继续 step1b~step4。**约束：`harness-store.ts` 的 `FENGYU_LLM_API_KEY` 取 key 路径、`/harness` 状态页、`/api/harness/status` 端点一律不许动；BYOK 是独立通道，本计划全部任务与它零交集**。不走这条链之前不动它 | P2 |
 
 ---
 
@@ -112,7 +112,7 @@
 1. F1 Prompt 工坊页 + F2 热加载 + F4 跳转按钮（页面骨架+路由）
 2. B1 类比补刀（顺手把《吃亏是福》两处 WARN 修掉，当第一个实战验收）
 3. B4 体检改稿
-4. C1 deck 总结层 JSON
+4. P1 deck 总结层 JSON
 5. D1+D2 B站标题/简介
 > 验收标准：从素材库一条笔记出发，全程只复制粘贴、零 key，走到 B站上传包齐活。
 
@@ -126,10 +126,10 @@
 
 0. **零回归**：本计划全部是加法——不改 `/draft`、不改 `run_all.py`/`make_project.py` 管线、不改 harness 取 key 逻辑、不删任何现有端点与页面。每个 P0/P1/P2 任务落盘前跑一遍现有功能回归（十页 200 + `/draft` 出稿+贴回立项 + 一次 `run_all` 单项目冒烟）。
 1. **真门不降级**：每个贴回都过机器校验，校验不过不落盘——GUI 再方便也不许绕过人设红线。
-2. **密钥零持有**：WebUI 任何页面不得出现 key 输入框、不得调用任何需鉴权的 HTTP 端点。**BYOK（`FENGLIN_LLM_API_KEY` / `config/harness.local.json`）是独立旁路，保持原样不受影响**；纯 GUI 流程与 BYOK 可并存，互不感知。
+2. **密钥零持有**：WebUI 任何页面不得出现 key 输入框、不得调用任何需鉴权的 HTTP 端点。**BYOK（`FENGYU_LLM_API_KEY` / `config/harness.local.json`）是独立旁路，保持原样不受影响**；纯 GUI 流程与 BYOK 可并存，互不感知。
 3. **人贴回 = 人审**：贴回动作本身就是"点头"，管线永不代签。
 4. **全代码铁律**：所有模板是仓库内文件（`webui/src/prompt-templates/`），改 Prompt = 改仓库，可回溯。
-5. **总结层/原话层分离**在 C1 校验里强制：deck 字段若大段复制口播原话直接退回。
+5. **总结层/原话层分离**在 P1 校验里强制：deck 字段若大段复制口播原话直接退回。
 
 ---
 
@@ -139,6 +139,6 @@
 - `webui/src/prompt-templates/script.md`：✅ 七段骨架原型（角色/素材/硬规则/自反方/输出格式）
 - `pipeline/step1_script.py` v3：模板+真料，无 LLM ✅
 - `pipeline/lib/persona.py`：规则评审，无 LLM ✅
-- `pipeline/fenglin_harness.py:110` `FENGLIN_LLM_API_KEY`：唯一持 key 点，属老全自动链，现役管线不经过
+- `pipeline/fengyu_harness.py:110` `FENGYU_LLM_API_KEY`：唯一持 key 点，属老全自动链，现役管线不经过
 - `pipeline/step1b_images.py` `PEXELS_KEY`：可选且现役配图走 Wikimedia/Search King，不启用
 - TTS=edge-tts、渲染=本地 HyperFrames、海报/上传包=本地脚本：全无外部智能依赖 ✅

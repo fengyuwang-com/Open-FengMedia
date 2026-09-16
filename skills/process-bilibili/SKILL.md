@@ -9,7 +9,7 @@ B站视频 → 音频下载 → Groq 转写 → 规则预处理 → DeepSeek 校
 ## 工作目录
 
 ```
-C~/Qiheng/
+~/Qiheng/
 ├── audio/                    ← 音频 MP3
 ├── bilibili_transcripts/     ← 转写原文 + 校正稿
 ├── output_bilibili/          ← 最终输出（专辑分类）

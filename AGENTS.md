@@ -1,7 +1,10 @@
 # FengMedia 项目级 AGENTS.md
 
-> 本文件约定 FengMedia 的资产归属与技能同步规则（2026-09-05 丰林口谕入档）。
+> 本文件约定 FengMedia 的资产归属与技能同步规则（2026-09-05 丰羽口谕入档）。
 > 2026-09-05 二增：创作理念与素材纪律（v6.1 验收全过后定纲）。
+> 文档纪律：入口 AGENTS.md（本文件）+ 地图 docs/00-目录.md + 宪法 docs/10-永续系统总纲.md + 滚动 todo.md（只记未做）+ ai-feng/docs/05-里程碑与验收.md（AI 丰羽线）+ FENGMEM.md（滚动记忆）；根只留 AGENTS/README/todo/FENGMEM/plan，活文档完工即归档。
+> 防复胖锁：自有 md 超 50K 或 500 行即拆或归档（skills/ 搬入区豁免）；纯搬运用 `git mv` 单独提交。
+> ⚠️ **分支与机器：`nvidia-gpu` 分支 = NVIDIA GPU 电脑，只做 GPU 算力相关改动；`LT` 分支 = LT 电脑，做 LT 对应工作。各机器只改自己分支，非 GPU 内容不在 GPU 电脑做，小改动不合并 master。**
 
 ## 创作理念（最高优先级，动任何内容前先读）
 
@@ -17,10 +20,11 @@
 |------|------|------|
 | 图片 | Search King 免费图源（`scraper.py "关键词" --free -n 20 --download -o 目录`，Unsplash/Pixabay/Burst 可商用） | ✅ 实测可用 |
 | 图片（古画/历史） | Wikimedia Commons API（免 key，直链+授权元数据） | ✅ 已打通 |
-| 音乐 | Wikimedia 公共领域古典录音 → `proj/bgm/` 自动混入 | ✅ 已打通（月光先例） |
-| 语音 | edge-tts 微软免费 | ✅ 现用；更好的 API 时机成熟由用户购入（todo） |
+| 音乐 | Wikimedia 公共领域古典录音 → `proj/bgm/` 自动混入；**原创配乐另开音乐家线 fengmusician**（AMT 真主题续写+ritornello 曲式+GUGS 管弦配器 v1-v4，本地 fluidsynth 渲染零成本） | ✅ 双路打通（录音先例月光；作曲线 2026-09-13 丰羽泪流验收，经验总结 `docs/06-编程/14-音乐线经验总结.md`） |
+| 语音 | **本地 IndexTTS-2**（`~/IndexTTS`，声音克隆+情感控制，8GB 显存可跑）经 `~/local-tts/feng_local_tts.py` 产出 FengMedia 同构格式；edge-tts 晓晓保留为回落方案 | ✅ 本地版已验证（2026-09-07），规范见 `docs/06-编程/07-本地AI算力层接入规范.md` |
 | 音效 | skills/media-use 自带 19 文件本地 SFX 库 | ⏳ 待接入 |
-| 生图/生视频/生音乐 | 全部等 GPU，不做云 API | ⛔ 缓行 |
+| 生图/生视频/生音乐 | 本地生图 Illustrious-XL（动漫SDXL，`~/imggen`，部署中）；生视频候选 Wan2.2-TI2V-5B（8GB 可跑，未部署）；发布会式视频形态全本地映射：`docs/06-编程/08-发布会式视频链路.md` | 🔶 部署中 |
+| 数字人 | 本地 MuseTalk 1.5（`~/MuseTalk`，实拍底板+换嘴，12s/21s 已验证）；动漫立绘路线验证中 | ✅ 真人路线已验证 |
 
 用法详见 `docs/05-工具链/01-工具清单.md` 素材搜罗节。
 
@@ -28,7 +32,7 @@
 
 **本项目是全代码项目：任何被本系统依赖的代码、脚本、Skill、模板，必须以文件形式搬进本仓库，不允许只存在于仓库外。**
 
-- 本机 `C~/.claude/skills/` 是技能母库；FengMedia 用到的媒体类技能已整体并入 `skills/`（含全部代码与模板）。
+- 本机 `~/.claude/skills/` 是技能母库；FengMedia 用到的媒体类技能已整体并入 `skills/`（含全部代码与模板）。
 - 新引入的外部技能/工具：先拷贝进 `skills/`（或 `tools/`），再使用；改 bug、做定制都在项目内改，改完的版本以项目为准。
 - 大体积纯素材（示例视频 mp4 等）可留在磁盘但必须进 `.gitignore`，代码与文本一律入库。
 
@@ -41,8 +45,13 @@
   agent-reach、king、super-invincible-search-king、scrape、browse、make-pdf、
   document-generate、design-html、process-bilibili（源自 FengASNI Managed）。
 - **项目 → FengASNI 总库**：项目新建的技能（如 fengmedia-publish、fengmedia-video）必须登记进
-  `C~/FengASNI/Profiles/FengAir/Skills/Inventory.md`，Managed 安装走 junction。
+  `~/FengASNI/Profiles/FengAir/Skills/Inventory.md`，Managed 安装走 junction。
 - 母库里与媒体无关的技能（alpha-*/futu/business/ios 等）不搬，留在母库。
+
+## 做事原则（丰羽口谕 2026-09-09：默认不跑回归）
+
+- 用户没有明确要求时，任何情况下都不跑回归测试（含 push 前后、改完代码后）；只有用户明确说“跑回归/跑测试”才跑。
+- push 本身不触发测试；需要验证时先问用户，不擅自起回归脚本、测试服务或全量验证。
 
 ## 媒体技能速查（视频生产线相关）
 

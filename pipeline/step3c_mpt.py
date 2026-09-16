@@ -8,7 +8,7 @@ FengMedia step3c: MPT 真实素材渲染（替代 PPT 路线）。
       (video_source=local, 晓晓配音, 16:9横屏, 字幕先关) → 轮询 → 拉回 mp4
 输出: pipeline/output/<tid>/final_mpt.mp4（step8 优先镜像它）
 
-MPT 本体在仓库外 C:~/MoneyPrinterTurbo（MIT，隔离部署），
+MPT 本体在仓库外 ~/MoneyPrinterTurbo（MIT，隔离部署），
 本脚本只走 HTTP API。MPT 没启动时报错并给启动命令。
 """
 import json
@@ -20,7 +20,23 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 OUT = BASE / "pipeline" / "output"
 MPT = "http://127.0.0.1:8080"
-MPT_LOCAL = Path(r"C~/MoneyPrinterTurbo/storage/local_videos")
+
+
+def _locate_mpt_local() -> Path:
+    """自动定位 MPT 沙箱目录（去硬编码）：环境变量 > 并列目录 > D盘 > C盘。"""
+    import os
+    env = os.environ.get("MPT_LOCAL_DIR", "").strip()
+    if env:
+        return Path(env)
+    for c in (BASE.parent / "MoneyPrinterTurbo" / "storage" / "local_videos",
+              Path("~/MoneyPrinterTurbo/storage/local_videos"),
+              Path(r"~/MoneyPrinterTurbo/storage/local_videos")):
+        if c.exists() or c.parent.parent.exists():
+            return c
+    return Path("~/MoneyPrinterTurbo/storage/local_videos")
+
+
+MPT_LOCAL = _locate_mpt_local()
 VOICE = "zh-CN-XiaoxiaoNeural-Female"
 
 
@@ -57,7 +73,7 @@ def main(tid: str):
         api("GET", "/ping", timeout=5)
     except Exception:
         print("[ERR] MPT 服务没在跑。先启动：")
-        print(r"  cd C~/MoneyPrinterTurbo; .venv\Scripts\python.exe main.py")
+        print(f"  cd {MPT_LOCAL.parent.parent}; .venv\\Scripts\\python.exe main.py")
         sys.exit(2)
 
     # 1) 图进沙箱

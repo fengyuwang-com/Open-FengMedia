@@ -2,7 +2,7 @@
 REM ╔══════════════════════════════════════════════════════╗
 REM ║  FengMedia Marketing Hub — 一键设置                 ║
 REM ╚══════════════════════════════════════════════════════╝
-cd /d C~/FengMedia
+cd /d "%~dp0"
 
 echo.
 echo ══════════════════════════════════════════════════════
@@ -22,7 +22,7 @@ MSYS_NO_PATHCONV=1 cmd.exe /c "schtasks /query /tn FengMedia-Daily" >nul 2>&1
 if %errorlevel% equ 0 (
     echo   ✅ FengMedia-Daily 已存在（每天 08:30）
 ) else (
-    MSYS_NO_PATHCONV=1 cmd.exe /c "schtasks /create /tn FengMedia-Daily /tr C~/FengMedia/daily-run.bat /sc daily /st 08:30 /f" >nul 2>&1
+    MSYS_NO_PATHCONV=1 cmd.exe /c "schtasks /create /tn FengMedia-Daily /tr "%~dp0daily-run.bat" /sc daily /st 08:30 /f" >nul 2>&1
     echo   ✅ FengMedia-Daily 已创建（每天 08:30）
 )
 echo.

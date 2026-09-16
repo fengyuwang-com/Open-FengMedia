@@ -16,7 +16,7 @@
 
 ```bash
 # 独立目录，不进 FengMedia 仓库（MIT 许可，仍隔离部署：只走 HTTP API，不 import 源码）
-git clone https://github.com/harry0703/MoneyPrinterTurbo C~/MoneyPrinterTurbo
+git clone https://github.com/harry0703/MoneyPrinterTurbo ~/MoneyPrinterTurbo
 # 按上游 README 装依赖，config.toml 关键项：
 #   LLM = DeepSeek（走 127.0.0.1:15721 代理，零新增成本）
 #   video_source = pexels（先申请免费 key；烧钱档再开 wavespeed/seedance）
@@ -38,7 +38,7 @@ step3/3b 横屏主路线保留，Turbo 只负责竖屏/批量/真实素材三条
 
 ## 开通顺序
 
-1. 零成本跑通 ✅ **已验证（2026-09-04）**：本机 `C~/MoneyPrinterTurbo`（独立仓库，uv+py3.11），
+1. 零成本跑通 ✅ **已验证（2026-09-04）**：本机 `~/MoneyPrinterTurbo`（独立仓库，uv+py3.11），
    API `:8080`，task `086cf780` state=1：自带文案+本地2图+Edge晓晓+无BGM → 9:16竖屏 `final-1.mp4`（908KB，7秒）。
    关键接口：`POST /api/v1/videos`（video_script/video_materials/video_source=local/voice_name/subtitle_enabled/video_count），
    本地素材须先拷进 MPT `storage/local_videos/`（沙箱限制），`GET /api/v1/tasks/{id}` 轮询。

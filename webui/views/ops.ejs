@@ -1,0 +1,118 @@
+<% var I18N = {
+  missionTitle: t('ops.missionTitle'), missionMissing: t('ops.missionMissing'), missionEmpty: t('ops.missionEmpty'),
+  missionDone: t('ops.missionDone'), missionOpen: t('ops.missionOpen'),
+  todoTitle: t('ops.todoTitle'), todoMissing: t('ops.todoMissing'), todoEmpty: t('ops.todoEmpty'),
+  memTitle: t('ops.memTitle'), memMissing: t('ops.memMissing'), memEmpty: t('ops.memEmpty'), memEmptyBody: t('ops.memEmptyBody'),
+  leadsTitle: t('ops.leadsTitle'), dbUnavailable: t('ops.dbUnavailable'),
+  totalLeads: t('ops.totalLeads'), withEmail: t('ops.withEmail'),
+  stats2Title: t('ops.stats2Title'), stats2Missing: t('ops.stats2Missing'),
+  toolsTitle: t('ops.toolsTitle'),
+  domainCsvLabel: t('ops.domainCsvLabel'), domainCsvMissing: t('ops.domainCsvMissing'), rowsUnit: t('ops.rowsUnit'),
+  gingirisLabel: t('ops.gingirisLabel'), gingirisMissing: t('ops.gingirisMissing'),
+  readOnlyNote: t('ops.readOnlyNote')
+}; %>
+<div class="fm-wrap">
+  <h1 class="fm-page-title"><%= t('ops.title') %></h1>
+  <p class="fm-page-sub"><%= t('ops.sub') %> · <span class="fm-pill chip"><%= I18N.readOnlyNote %></span></p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start">
+
+    <% if (!mission.ready) { %>
+      <section class="fm-card"><h2><%= I18N.missionTitle %></h2><div class="fm-empty"><%= I18N.missionMissing %></div></section>
+    <% } else if (!mission.items.length) { %>
+      <section class="fm-card"><h2><%= I18N.missionTitle %></h2><div class="fm-empty"><%= I18N.missionEmpty %></div></section>
+    <% } else { %>
+      <section class="fm-card">
+        <h2><%= I18N.missionTitle %></h2>
+        <ul style="list-style:none;padding:0;margin:10px 0 0">
+          <% mission.items.forEach(function (it) { %>
+            <li style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--subtle);font-size:14px">
+              <span class="fm-pill <%= it.done ? 'ok' : 'wait' %>"><%= it.done ? '✓' : '○' %></span>
+              <span style="<%= it.done ? 'color:var(--muted)' : 'font-weight:600' %>"><%= it.text %></span>
+            </li>
+          <% }); %>
+        </ul>
+        <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">
+          <%= I18N.missionDone %> <%= mission.items.filter(function(i){return i.done}).length %> /
+          <%= I18N.missionOpen %> <%= mission.items.filter(function(i){return !i.done}).length %>
+        </p>
+      </section>
+    <% } %>
+
+    <% if (!todo.ready) { %>
+      <section class="fm-card"><h2><%= I18N.todoTitle %></h2><div class="fm-empty"><%= I18N.todoMissing %></div></section>
+    <% } else if (!todo.items.length) { %>
+      <section class="fm-card"><h2><%= I18N.todoTitle %></h2><div class="fm-empty"><%= I18N.todoEmpty %></div></section>
+    <% } else { %>
+      <section class="fm-card">
+        <h2><%= I18N.todoTitle %> <span class="fm-pill wait"><%= todo.items.length %></span></h2>
+        <ul style="list-style:none;padding:0;margin:10px 0 0">
+          <% todo.items.forEach(function (it) { %>
+            <li style="padding:5px 0;border-bottom:1px solid var(--subtle);font-size:14px;padding-left:<%= it.depth * 20 %>px">
+              <span class="fm-pill wait">○</span> <%= it.text %>
+            </li>
+          <% }); %>
+        </ul>
+      </section>
+    <% } %>
+
+    <section class="fm-card">
+      <h2><%= I18N.leadsTitle %></h2>
+      <% if (!leadsStats.dbReady) { %>
+        <div class="fm-empty"><%= I18N.dbUnavailable %></div>
+      <% } else { %>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0">
+          <span class="fm-pill chip"><%= I18N.totalLeads %> <%= leadsStats.total.toLocaleString() %></span>
+          <span class="fm-pill <%= leadsStats.withEmail ? 'ok' : 'wait' %>"><%= I18N.withEmail %> <%= leadsStats.withEmail.toLocaleString() %></span>
+        </div>
+        <p style="margin:10px 0 0;font-size:13px;color:var(--muted)"><%= t('ops.leadsPrivacyNote') %></p>
+      <% } %>
+      <% if (!stats2.ready) { %>
+        <p style="margin:12px 0 0;font-size:13px;color:var(--muted)"><%= I18N.stats2Missing %></p>
+      <% } else { %>
+        <h2 style="margin-top:16px"><%= I18N.stats2Title %></h2>
+        <pre style="white-space:pre-wrap;font-size:12px;background:var(--stone-100);padding:10px;border-radius:6px;max-height:260px;overflow:auto"><%= stats2.content %></pre>
+      <% } %>
+    </section>
+
+    <section class="fm-card">
+      <h2><%= I18N.toolsTitle %></h2>
+      <div style="margin:10px 0 0">
+        <% if (domainCsv.ready) { %>
+          <p style="margin:0 0 6px;font-size:14px"><%= I18N.domainCsvLabel %> <span class="fm-pill chip"><%= domainCsv.rows %> <%= I18N.rowsUnit %></span></p>
+        <% } else { %>
+          <p style="margin:0 0 6px;font-size:14px;color:var(--muted)"><%= I18N.domainCsvMissing %></p>
+        <% } %>
+        <% if (gingiris.length) { %>
+          <p style="margin:0;font-size:14px"><%= I18N.gingirisLabel %></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <% gingiris.forEach(function (d) { %><span class="fm-pill chip"><%= d %></span><% }); %>
+          </div>
+        <% } else { %>
+          <p style="margin:0;font-size:14px;color:var(--muted)"><%= I18N.gingirisMissing %></p>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="fm-card" style="grid-column:1/-1">
+      <h2><%= I18N.memTitle %></h2>
+      <% if (!fengmem.ready) { %>
+        <div class="fm-empty"><%= I18N.memMissing %></div>
+      <% } else if (!fengmem.entries.length) { %>
+        <div class="fm-empty"><%= I18N.memEmpty %></div>
+      <% } else { %>
+        <% fengmem.entries.forEach(function (e) { %>
+          <details style="border-bottom:1px solid var(--subtle);padding:8px 0">
+            <summary style="cursor:pointer;font-size:14px;font-weight:600"><%= e.title %></summary>
+            <% if (e.body) { %>
+              <pre style="white-space:pre-wrap;font-size:13px;margin:8px 0 0;color:var(--ink)"><%= e.body %></pre>
+            <% } else { %>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)"><%= I18N.memEmptyBody %></p>
+            <% } %>
+          </details>
+        <% }); %>
+      <% } %>
+    </section>
+
+  </div>
+</div>

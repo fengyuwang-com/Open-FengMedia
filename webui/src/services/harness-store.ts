@@ -75,13 +75,14 @@ export class HarnessStore {
     const control = this.getControl();
     const jobs = this.getJobs();
     const localConfig = this.readJson<{ api_key?: string }>(this.localConfigFile, {});
-    const modelConfigured = Boolean(process.env.FENGLIN_LLM_API_KEY || localConfig.api_key);
+    // 兼容旧名：本机若仍存着 FENGLIN_LLM_API_KEY 也认，新名优先
+    const modelConfigured = Boolean(process.env.FENGYU_LLM_API_KEY || process.env.FENGLIN_LLM_API_KEY || localConfig.api_key);
     return {
       control,
       modelConfigured,
       jobs,
       pendingCount: jobs.filter(job => ['drafted', 'processing', 'ready_for_click', 'scheduled'].includes(job.status)).length,
-      needsInputCount: jobs.filter(job => job.status === 'needs_fenglin_input').length,
+      needsInputCount: jobs.filter(job => job.status === 'needs_fengyu_input').length,
     };
   }
 }

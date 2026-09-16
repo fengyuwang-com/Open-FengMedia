@@ -37,3 +37,26 @@ npm run dev
 
 - 工具状态解析依赖 `01-工具清单.md` 表格格式（4 列）；改表格结构需同步 `src/services/file-store.ts`。
 - 架构图解析取 md 里第一个 ```` ```mermaid ```` 块；将来多图需改 `getArchitectureMermaid()`。
+
+## 回归检查（两套现成脚本，勿新建）
+
+```bash
+# 1) 静态规则通道（无需起服务）：页面存活清单 + 布局/对比度/溢出静态审计
+node tools/webui-check/check.mjs            # 全量（起服务做真实渲染检查）
+node tools/webui-check/check.mjs --static   # 只跑静态规则
+#   可选 --css-dir / --views-dir：指向别的目录做快照自检（如 git HEAD 旧值验证）
+
+# 2) 全功能回归（需服务在 127.0.0.1:23457 存活）
+node tools/regress/regress.mjs
+#   覆盖：13 页存活与关键内容标记、API 形状、4xx 守门、目录穿越、密钥外泄、
+#   前端接线、XSS 审计、浏览器三宽度（390/768/1280）溢出 + WCAG 对比度探测、
+#   硬编码扫描、tsc --noEmit；报告落 tools/regress/report.json
+```
+
+页面清单（两脚本同款 13 页）：`/hotspots` `/` `/draft` `/prompt` `/projects`
+`/pipeline` `/publish` `/calendar` `/topics` `/videos` `/checkin` `/aifeng` `/harness`。
+新增页面要同时改两个脚本里的 `PAGES` 数组。
+
+对比度规则（加严版）：按 WCAG 2.x 计算，比值 <3:1 = error（连大字 3:1 都不过），
+3~4.5:1 的正文字号 = warn；`<pre>` 无 white-space 控制或 pre-wrap 无长词断行
+（overflow-wrap/word-break/overflow-x）= error；flex 行缺 min-width:0 = error。

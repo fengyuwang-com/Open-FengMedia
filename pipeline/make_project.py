@@ -386,7 +386,7 @@ def make_cover(title: str, chip: str, out: Path):
     # 底部品牌条
     d.rectangle([150, H - 170, 310, H - 158], fill=ACCENT)
     f_brand = _font(44)
-    d.text((150, H - 130), "丰林 · F｜判断力值钱", font=f_brand, fill=(200, 205, 214))
+    d.text((150, H - 130), "丰羽 · F｜判断力值钱", font=f_brand, fill=(200, 205, 214))
     img.save(out, "JPEG", quality=92)
 
 
@@ -544,11 +544,11 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:#000;
        style="position:absolute;inset:0;background:#0B0E14"></div>
 {chr(10).join(secs_html)}
   <div id="intro">
-    <div class="chip">{script['cover_word'] or '丰林出品'}</div>
+    <div class="chip">{script['cover_word'] or '丰羽出品'}</div>
     <div class="big">{script['title']}</div>
   </div>
   <div id="outro">
-    <div class="b1">丰林 · <span>F</span></div>
+    <div class="b1">丰羽 · <span>F</span></div>
     <div class="b2">判断力值钱 ｜ 评论区挑一句，我拆给你</div>
   </div>
   <div id="bar"></div>

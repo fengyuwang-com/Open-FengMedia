@@ -1,35 +1,46 @@
-<div class="checkin-page">
-  <section class="card streak-card">
-    <div class="streak-num"><%= streak %></div>
-    <div class="streak-label">连续打卡天数</div>
-    <div class="today-action">
-      <span id="todayDate"></span>
-      <button id="checkinBtn" class="btn btn-primary">✅ 今天发了</button>
+<div class="fm-wrap" style="max-width:860px">
+  <h1 class="fm-page-title" style="text-align:center"><%= t('checkin.title') %></h1>
+  <p class="fm-page-sub" style="text-align:center"><%= t('checkin.sub') %></p>
+
+  <section class="fm-card" style="text-align:center">
+    <div class="fm-streak-num"><%= streak %></div>
+    <div class="fm-streak-label"><%= t('checkin.streakLabel') %></div>
+    <div style="margin:16px 0 6px">
+      <span id="todayDate" class="fm-pill chip"></span>
     </div>
-    <p class="muted">规则：每天发 1 条内容。连续 3 天没发 = 欠一顿饭。</p>
+    <div style="margin-top:12px">
+      <button id="checkinBtn" class="fm-btn primary"><%= t('checkin.btnToday') %></button>
+    </div>
   </section>
 
-  <section class="card">
-    <h3>📅 打卡记录</h3>
-    <div class="records-table">
-      <div class="row head"><span>日期</span><span>发了没</span><span>内容</span></div>
-      <% records.slice().reverse().forEach(function(r){ %>
-        <div class="row">
-          <span><%= r.date %></span>
-          <span><%= r.posted ? '✅' : '❌' %></span>
-          <span><%= r.note || '—' %></span>
-        </div>
-      <% }); %>
-    </div>
+  <section class="fm-card">
+    <div class="fm-section-label"><%= t('checkin.recordsLabel') %></div>
+    <% if (!records.length) { %>
+      <div class="fm-empty"><%= t('checkin.empty') %></div>
+    <% } else { %>
+      <table class="fm-table">
+        <thead><tr><th><%= t('checkin.thDate') %></th><th><%= t('checkin.thPosted') %></th><th><%= t('checkin.thNote') %></th></tr></thead>
+        <tbody>
+          <% records.slice().reverse().forEach(function(r){ %>
+            <tr>
+              <td><%= r.date %></td>
+              <td><span class="fm-pill <%= r.posted ? 'ok' : 'wait' %>"><%= r.posted ? t('checkin.posted') : t('checkin.notPosted') %></span></td>
+              <td><%= r.note || '—' %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
   </section>
 </div>
 
 <script>
+  var I18N = { promptNote: <%- JSON.stringify(t('checkin.jsPromptNote')) %> };
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById('todayDate').textContent = today;
 
   document.getElementById('checkinBtn').onclick = async function() {
-    const note = prompt('今天发了啥？（留空也行）') || '';
+    const note = prompt(I18N.promptNote) || '';
     await fetch('/api/checkin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

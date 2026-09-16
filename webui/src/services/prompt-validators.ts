@@ -262,7 +262,7 @@ function checkCounterArgument(text: string): TaskCheck {
   return gate('B6 反方加强', issues);
 }
 
-// ---------- C1 deck 总结层 JSON ----------
+// ---------- P1 deck 总结层 JSON ----------
 const DECK_KEYS = [
   'title', 'chrome',
   's01_kicker', 's01_h1', 's01_lead',
@@ -279,15 +279,15 @@ function checkDeckCopy(text: string, inputs: Record<string, string>): TaskCheck 
   const issues: string[] = [];
   const blocks = [...text.matchAll(/```(?:json)?[ \t]*\n([\s\S]*?)```/g)].map(m => m[1]);
   const block = blocks.find(b => b.trim().startsWith('{'));
-  if (!block) return { ok: false, reason: 'C1 deck JSON：未找到 ```json 代码块', issues: ['输出必须是单个 ```json 代码块'] };
+  if (!block) return { ok: false, reason: 'P1 deck JSON：未找到 ```json 代码块', issues: ['输出必须是单个 ```json 代码块'] };
   let obj: Record<string, unknown>;
   try {
     obj = JSON.parse(block) as Record<string, unknown>;
   } catch (e) {
-    return { ok: false, reason: 'C1 deck JSON：JSON 解析失败', issues: [`JSON 解析失败：${(e as Error).message}`] };
+    return { ok: false, reason: 'P1 deck JSON：JSON 解析失败', issues: [`JSON 解析失败：${(e as Error).message}`] };
   }
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
-    return { ok: false, reason: 'C1 deck JSON：顶层必须是 JSON 对象', issues: ['顶层必须是 JSON 对象'] };
+    return { ok: false, reason: 'P1 deck JSON：顶层必须是 JSON 对象', issues: ['顶层必须是 JSON 对象'] };
   }
   // 键位：必填 43 键 + tiles 5 键，多余键拒绝
   for (const k of DECK_KEYS) {
@@ -387,10 +387,10 @@ function checkDeckCopy(text: string, inputs: Record<string, string>): TaskCheck 
       }
     }
   }
-  return gate('C1 deck 总结层 JSON', issues);
+  return gate('P1 deck 总结层 JSON', issues);
 }
 
-// ---------- C2 封面大词 ----------
+// ---------- P2 封面大词 ----------
 function checkCoverWord(text: string): TaskCheck {
   const issues: string[] = [];
   const items = numItems(text);
@@ -409,10 +409,10 @@ function checkCoverWord(text: string): TaskCheck {
       else if (reason.length > 15) issues.push(`第${i + 1}行理由 ${reason.length} 字 > 15 字`);
     });
   }
-  return gate('C2 封面大词', issues);
+  return gate('P2 封面大词', issues);
 }
 
-// ---------- C3 配图关键词 ----------
+// ---------- P3 配图关键词 ----------
 function checkImageKeywords(text: string): TaskCheck {
   const issues: string[] = [];
   const rows = tableRows(text);
@@ -432,7 +432,7 @@ function checkImageKeywords(text: string): TaskCheck {
       if (w2.length > 20) issues.push(`${pages[i]} 搜索词2 ${w2.length} 字 > 20 字`);
     });
   }
-  return gate('C3 配图关键词', issues);
+  return gate('P3 配图关键词', issues);
 }
 
 // ---------- D1 B站标题×3 ----------
@@ -677,9 +677,9 @@ export function validateTask(task: string, text: string, inputs: Record<string, 
     }
     case 'B5': return checkClaimAudit(text);
     case 'B6': return checkCounterArgument(text);
-    case 'C1': return checkDeckCopy(text, inputs);
-    case 'C2': return checkCoverWord(text);
-    case 'C3': return checkImageKeywords(text);
+    case 'P1': return checkDeckCopy(text, inputs);
+    case 'P2': return checkCoverWord(text);
+    case 'P3': return checkImageKeywords(text);
     case 'D1': return checkBiliTitle(text);
     case 'D2': return checkBiliDesc(text);
     case 'D3': return checkPinnedComment(text);

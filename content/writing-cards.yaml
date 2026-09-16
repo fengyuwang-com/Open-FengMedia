@@ -1,0 +1,48 @@
+# SoHigh 写作法卡片（D3 定稿 → D4 生成层消费）
+# 与 docs/03-内容/07-Routes写作法卡片.md 同源：骨架/主手法/红线从该 md 抄平为结构化数据，
+# 避免运行时解析 markdown。Route 人群定义（psychology/pain/hooks/phrases/banned）在 content/routes.yaml。
+# GUI 消费方：webui /api/llm/generate（D4 BYOK 按 Route 生成）把本卡对应节拼进 prompt。
+# 原则：模仿写法、绝不搬运文本。
+
+cards:
+  r1_money:
+    name: 搞钱人
+    main_techniques: [数字暴击, 收益证明+方法论公开, 保姆级SOP可复制感]
+    skeleton: 数字钩子标题 → 反焦虑开场（先说风险/不承诺）→ 收入证明位 → SOP 分步 → 避坑清单 → 收尾给"第一步就能做"的行动
+    example_direction: "我省下的第一个 1000 块，来自第 3 步那个大多数人跳过的动作"
+    redline: 出现"稳赚/保本/躺赚"即废稿；不承诺收益、不编造收入数据
+
+  r2_tech:
+    name: 技术人
+    main_techniques: [机制拆解, 保姆级SOP可复制感, 数字暴击（省时/省Token数字）]
+    skeleton: 反直觉结论前置 → 机制拆解（证据链）→ 落地配置/代码 → 踩坑实录 → 边界条件（什么场景不适用）
+    example_direction: "性能差 3 倍的原因，藏在配置文件第 4 行"
+    redline: 不许"小白也能秒懂"式降智；技术判断必须可复核
+
+  r3_gossip:
+    name: 吃瓜人
+    main_techniques: [身份反差叙事, 悬念开场（结果前置、过程反转）]
+    skeleton: 强结果一句话开场 → 反转铺垫 → 过程叙事（情绪锚点：愤怒/唏嘘/爽感三选一）→ 落点回到读者自身处境
+    example_direction: "他刷到这条视频的时候，离破产还有 11 天"
+    redline: 不消费悲剧当事人；未经证实的热点必须标注"传言"
+
+  r4_guardian:
+    name: 守成人
+    main_techniques: [反焦虑开场泼冷水, 确定性数字（具体金额/时间线）, 风险拆解]
+    skeleton: 先讲最坏情况 → 普通人兜底声明 → 分步稳妥方案 → 底线清单 → 行动（先检查、再决定）
+    example_direction: "做完这 3 项检查，你家的教育金才算真的安全"
+    redline: 不贩卖焦虑、不"all in"式建议；医疗/法律话题必挂"咨询专业人士"
+
+  r5_tribe:
+    name: 圈层人
+    main_techniques: [黑话开门（圈内验证）, 信息差特权]
+    skeleton: 第一句就证明懂行（圈内梗/行话）→ 信息差揭晓（"这个渠道圈内都在用"）→ 圈层里程碑叙事 → 给圈内人专属的行动
+    example_direction: "玩谷子第五年，我才看懂黄牛的定价公式"
+    redline: 不硬蹭不懂的圈层梗；不做居高临下的科普腔
+
+  r6_life:
+    name: 生活人
+    main_techniques: [即用清单（"今天就能试"）, 前后对比, 礼物感]
+    skeleton: 痛点一句话（决策累）→ 前后对比 → 抄作业清单（≤5 项）→ 成本与时间标注 → 给家人的变体
+    example_direction: "这 5 个顺手设置，今天花 10 分钟，天天省半小时"
+    redline: 不精致穷、不凡尔赛、不消费绑架

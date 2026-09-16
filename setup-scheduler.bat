@@ -7,7 +7,7 @@ echo 将创建计划任务: FengMedia-Daily
 echo 每天 08:30 执行 daily-run.bat
 echo.
 
-schtasks /create /tn "FengMedia-Daily" /tr "C~/FengMedia/daily-run.bat" /sc daily /st 08:30 /f
+schtasks /create /tn "FengMedia-Daily" /tr "%~dp0daily-run.bat" /sc daily /st 08:30 /f
 if %errorlevel% equ 0 (
     echo.
     echo ✅ 计划任务已创建!

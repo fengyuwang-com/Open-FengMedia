@@ -5,14 +5,14 @@ import re, shutil, sys
 from pathlib import Path
 ONLY = set(sys.argv[1:])  # 只生成指定项目
 
-BASE = Path(r"C~/FengMedia/projects")
+BASE = Path(__file__).resolve().parent.parent / "projects"
 TPL = BASE / "2026-09-06_平台杀熟" / "ppt"
 
 IT = 'style="font-style:italic;font-weight:300"'
 
 PROJECTS = {
 "2026-09-06_免息分期": dict(
-  title="免息分期，你赚了吗 · 丰林", chrome="免息分期经济学",
+  title="免息分期，你赚了吗 · 丰羽", chrome="免息分期经济学",
   s01_kicker="十二期免息，一天只要二十块",
   s01_h1=f'免息，<br/>不是<span {IT}>白送</span>。',
   s01_lead="商家免掉的是利息，收走的是你的警觉。三刀，拆开这块糖。",
@@ -41,7 +41,7 @@ PROJECTS = {
   tiles={"market":"时间就是成本","server":"1/12","justice":"全款价？","cctv":"未来在打工","suanpan":"费雪 1930"},
 ),
 "2026-09-06_会员卡回本": dict(
-  title="会员卡，怎么才能回本 · 丰林", chrome="会员卡经济学",
+  title="会员卡，怎么才能回本 · 丰羽", chrome="会员卡经济学",
   s01_kicker="月卡十五元，你去了几次",
   s01_h1=f'会员卡，<br/>谁在<span {IT}>回本</span>。',
   s01_lead="你赌自己会用，商家赌你不来。三刀，重算这笔账。",
@@ -70,7 +70,7 @@ PROJECTS = {
   tiles={"market":"一场对赌","server":"÷","justice":"月卡而已","cctv":"无息贷款","suanpan":"塞勒 2017"},
 ),
 "2026-09-06_免费午餐": dict(
-  title="天下没有免费的午餐 · 丰林", chrome="免费经济学",
+  title="天下没有免费的午餐 · 丰羽", chrome="免费经济学",
   s01_kicker="免费领鸡蛋，免费送会员",
   s01_h1=f'免费，<br/>谁在<span {IT}>买单</span>。',
   s01_lead="免费只是把账单藏起来了，不是撕了。三刀，看懂谁在付钱。",
@@ -99,7 +99,7 @@ PROJECTS = {
   tiles={"market":"没有价签","server":"TANSTAAFL","justice":"圈养","cctv":"你在买单","suanpan":"弗里德曼 1976"},
 ),
 "2026-09-06_价值转换": dict(
-  title="买东西不是花钱，是价值转换 · 丰林", chrome="价值转换经济学",
+  title="买东西不是花钱，是价值转换 · 丰羽", chrome="价值转换经济学",
   s01_kicker="钱没消失，只是换了形状",
   s01_h1=f'花钱，是价值<span {IT}>转换</span>。',
   s01_lead="懂价值交换的人，便宜绑不住，贵也吓不住。三刀。",
@@ -128,7 +128,7 @@ PROJECTS = {
   tiles={"market":"消费者剩余","server":"÷次数","justice":"负交换","cctv":"总量对等","suanpan":"马歇尔 1890"},
 ),
 "2026-09-06_吃亏是福": dict(
-  title="吃亏是福，不是鸡汤是博弈论 · 丰林", chrome="吃亏博弈论",
+  title="吃亏是福，不是鸡汤是博弈论 · 丰羽", chrome="吃亏博弈论",
   s01_kicker="背后是拿过诺奖的数学",
   s01_h1=f'吃亏是福，<br/>不是<span {IT}>鸡汤</span>。',
   s01_lead="老话能传几百年，靠的是说对了人性。三刀，给这句话写说明书。",
@@ -181,7 +181,7 @@ for proj, c in PROJECTS.items():
     p = dst / "index.html"
     s = p.read_text(encoding="utf-8")
     pairs = [
-        ('<title>零预期，才是最赚的玩法 · 丰林</title>', '<title>%s</title>' % c["title"]),
+        ('<title>零预期，才是最赚的玩法 · 丰羽</title>', '<title>%s</title>' % c["title"]),
         ('>平台杀熟经济学', '>%s' % c["chrome"]),
         ('>同一个房间，老用户更贵</div>', '>%s</div>' % c["s01_kicker"]),
         ('>杀熟，<br/>没人<span style="font-style:italic;font-weight:300">管得住</span>。</h1>',

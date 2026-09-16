@@ -5,8 +5,8 @@ from pathlib import Path
 ACCOUNT_FILE = Path.home() / ".social-auto-upload" / "accounts" / "bilibili" / "fengyuwang.json"
 COOKIE_LIST = json.loads(ACCOUNT_FILE.read_text(encoding="utf-8"))["cookie_info"]["cookies"]
 
-VIDEO = r"C~/Vids/VideoToEdit/01-雷军那么好为什么总被骂.mp4"
-COVER = r"C~/Vids/VideoToEdit/01-封面-为什么总被骂？.jpg"
+VIDEO = r"~/Vids/VideoToEdit/01-雷军那么好为什么总被骂.mp4"
+COVER = r"~/Vids/VideoToEdit/01-封面-为什么总被骂？.jpg"
 
 async def main():
     from patchright.async_api import async_playwright

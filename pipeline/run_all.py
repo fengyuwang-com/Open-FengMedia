@@ -103,15 +103,15 @@ def main():
         steps = ["step2_tts.py", "step3c_mpt.py", "step8_flatten.py", "step4_queue.py"]
         print(f"=== [run_all] 指定选题 {tid}, 从 TTS 开始 ===")
     elif "--full" in args:
-        steps = ["step0_crawl.py", "step1_script.py", "step1b_images.py", "step2_tts.py", "step3c_mpt.py", "step8_flatten.py", "step4_queue.py", "step5_publish.py", "step7_embed.py"]
-        print("=== [run_all] A线全自动(爬取+成片+镜像+发布+网站嵌入)开始 ===")
+        steps = ["step0_crawl.py", "step1_script.py", "step1b_images.py", "step2_tts.py", "step3c_mpt.py", "step8_flatten.py", "step4_queue.py", "step5_publish.py", "step6_feedback.py", "step7_embed.py"]
+        print("=== [run_all] A线全自动(爬取+成片+镜像+发布+回流+网站嵌入)开始 ===")
     else:
-        steps = ["step1_script.py", "step1b_images.py", "step2_tts.py", "step3c_mpt.py", "step8_flatten.py", "step4_queue.py", "step5_publish.py", "step7_embed.py"]
-        print("=== [run_all] A线全自动开始（含镜像+发布+网站嵌入） ===")
+        steps = ["step1_script.py", "step1b_images.py", "step2_tts.py", "step3c_mpt.py", "step8_flatten.py", "step4_queue.py", "step5_publish.py", "step6_feedback.py", "step7_embed.py"]
+        print("=== [run_all] A线全自动开始（含镜像+发布+回流+网站嵌入） ===")
 
     for i, step in enumerate(steps, 1):
-        # step1/step0 不需要 tid 参数
-        if step in ("step1_script.py", "step0_crawl.py"):
+        # step1/step0/step6/step7 不需要 tid 参数（回流/嵌入自己扫全量）
+        if step in ("step1_script.py", "step0_crawl.py", "step6_feedback.py", "step7_embed.py"):
             cmd = [f"pipeline/{step}"]
         else:
             # step2/3/4 需要 tid

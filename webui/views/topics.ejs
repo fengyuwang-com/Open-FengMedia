@@ -1,20 +1,39 @@
-<div class="topics-page">
-  <div class="toolbar">
-    <select id="dirSelect">
-      <option value="财经吐槽">财经吐槽</option>
-      <option value="程序员金融">程序员金融</option>
-      <option value="戳破大V">戳破大V</option>
-      <option value="生活花絮">生活花絮</option>
-    </select>
-    <input id="titleInput" type="text" placeholder="新选题标题…" />
-    <button id="addBtn" class="btn">＋ 添加</button>
+<% var I18N = {
+  pillDone: t('topics.pillDone'), pillTodo: t('topics.pillTodo'),
+  btnScaffold: t('topics.btnScaffold'), scaffolding: t('topics.jsScaffolding'),
+  scaffoldFail: t('topics.jsScaffoldFail'), emptyGroup: t('topics.emptyGroup')
+}; %>
+<div class="fm-wrap">
+  <h1 class="fm-page-title"><%= t('topics.title') %></h1>
+  <p class="fm-page-sub"><%= t('topics.sub') %></p>
+
+  <div class="fm-card">
+    <div class="fm-section-label"><%= t('topics.newTopic') %></div>
+    <div class="fm-toolbar">
+      <select id="dirSelect" class="fm-input" style="max-width:180px">
+        <option value="财经吐槽"><%= t('topicdirs.finance') %></option>
+        <option value="程序员金融"><%= t('topicdirs.devfin') %></option>
+        <option value="戳破大V"><%= t('topicdirs.debunk') %></option>
+        <option value="生活花絮"><%= t('topicdirs.life') %></option>
+      </select>
+      <input id="titleInput" class="fm-input" type="text" placeholder="<%= t('topics.titlePlaceholder') %>" style="flex:1;min-width:200px" />
+      <button id="addBtn" class="fm-btn primary"><%= t('topics.btnAdd') %></button>
+    </div>
   </div>
 
   <div id="topicGroups"></div>
 </div>
 
 <script>
-  const DIRS = ['财经吐槽', '程序员金融', '戳破大V', '生活花絮'];
+  var I18N = <%- JSON.stringify(I18N) %>;
+  // 分组 key 是 topics.json 里的数据值（中文，保持不变）；显示名走词典
+  var DIRS = ['财经吐槽', '程序员金融', '戳破大V', '生活花絮'];
+  var DIR_LABELS = {
+    '财经吐槽': <%- JSON.stringify(t('topicdirs.finance')) %>,
+    '程序员金融': <%- JSON.stringify(t('topicdirs.devfin')) %>,
+    '戳破大V': <%- JSON.stringify(t('topicdirs.debunk')) %>,
+    '生活花絮': <%- JSON.stringify(t('topicdirs.life')) %>
+  };
 
   async function load() {
     const res = await fetch('/api/topics');
@@ -27,25 +46,46 @@
     root.innerHTML = '';
     DIRS.forEach(d => {
       const sec = document.createElement('section');
-      sec.className = 'card';
+      sec.className = 'fm-card';
       const done = groups[d].filter(t => t.done).length;
-      sec.innerHTML = '<h3>' + d + ' <span class="muted">(' + done + '/' + groups[d].length + ')</span></h3>';
+      sec.innerHTML = '<div class="fm-section-label">' + DIR_LABELS[d] +
+        ' <span class="fm-pill ' + (done === groups[d].length && groups[d].length ? 'ok' : 'wait') + '">' +
+        done + '/' + groups[d].length + '</span></div>';
       const ul = document.createElement('ul');
-      ul.className = 'topic-list';
+      ul.className = 'fm-topic-list';
       groups[d].forEach(t => {
         const li = document.createElement('li');
-        li.className = t.done ? 'done' : '';
+        li.className = 'fm-topic-row' + (t.done ? ' done' : '');
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = t.done;
         cb.onchange = () => toggle(t.id, cb.checked);
         const label = document.createElement('span');
+        label.className = 'fm-topic-label';
         label.textContent = t.title + (t.done && t.postedAt ? ' · ' + t.postedAt : '');
+        const pill = document.createElement('span');
+        pill.className = 'fm-pill ' + (t.done ? 'ok' : 'wait');
+        pill.textContent = t.done ? I18N.pillDone : I18N.pillTodo;
         li.appendChild(cb);
         li.appendChild(label);
+        li.appendChild(pill);
+        if (!t.done) {
+          const sc = document.createElement('button');
+          sc.className = 'fm-btn sm';
+          sc.textContent = I18N.btnScaffold;
+          sc.onclick = () => scaffold(t.id, sc);
+          li.appendChild(sc);
+        }
         ul.appendChild(li);
       });
-      sec.appendChild(ul);
+      if (!groups[d].length) {
+        const empty = document.createElement('div');
+        empty.className = 'fm-empty';
+        empty.textContent = I18N.emptyGroup;
+        sec.appendChild(empty);
+      } else {
+        sec.appendChild(ul);
+      }
       root.appendChild(sec);
     });
   }
@@ -57,6 +97,21 @@
       body: JSON.stringify({ done })
     });
     load();
+  }
+
+  async function scaffold(id, btn) {
+    btn.disabled = true;
+    btn.textContent = I18N.scaffolding;
+    try {
+      const r = await fetch('/api/topics/' + id + '/scaffold', { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      location.href = '/projects/' + encodeURIComponent(d.project);
+    } catch (e) {
+      alert(I18N.scaffoldFail + e.message);
+      btn.disabled = false;
+      btn.textContent = I18N.btnScaffold;
+    }
   }
 
   async function add() {

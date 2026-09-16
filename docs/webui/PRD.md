@@ -39,7 +39,7 @@ content/topics.json → 选题下拉（沿用）
 ## 3. 非目标（沿用 v0.1）
 
 - ❌ 不做数据库、不调付费 API、不做多用户（localhost:23457 单机）。
-- ❌ Harness 发布总开关 + lineage 查看放「高级→Harness控制台」，不在首页占位（规范见 `06-编程/04-丰林AI-Harness规范.md`）。
+- ❌ Harness 发布总开关 + lineage 查看放「高级→Harness控制台」，不在首页占位（规范见 `06-编程/09-丰羽AI-Harness规范.md`）。
 
 ## 4. 技术（不变）
 
