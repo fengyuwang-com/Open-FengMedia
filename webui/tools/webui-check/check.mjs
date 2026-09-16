@@ -285,8 +285,8 @@ try {
   ({ chromium } = await import('playwright-core'));
 } catch {
   const cands = [
-    'C:~/fengyuwang_4/node_modules/playwright-core/index.mjs',
-    'C~/.claude/skills/gstack/node_modules/playwright-core/index.mjs',
+    '~/fengyuwang_4/node_modules/playwright-core/index.mjs',
+    '~/.claude/skills/gstack/node_modules/playwright-core/index.mjs',
   ];
   for (const c of cands) {
     if (fs.existsSync(c)) { ({ chromium } = await import('file:///' + c.replace(/\\/g, '/'))); break; }

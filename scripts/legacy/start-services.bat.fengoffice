@@ -1,7 +1,7 @@
 @echo off
 REM 启动 FengOffice 全套服务（Docker）
 REM 双击运行，或由 daily-run.bat 调用
-cd /d C~/FengOffice
+cd /d ~/FengOffice
 
 echo [%time%] 启动 Docker 服务 ...
 

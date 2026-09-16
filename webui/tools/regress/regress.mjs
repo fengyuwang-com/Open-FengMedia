@@ -436,8 +436,8 @@ for (const t of TASKS) {
 async function loadPlaywright() {
   try { return await import('playwright-core'); } catch {}
   const FALLBACKS = [
-    'file:///C:~/fengyuwang_4/node_modules/playwright-core/index.mjs',
-    'file:///C~/.claude/skills/gstack/node_modules/playwright-core/index.mjs',
+    'file:///~/fengyuwang_4/node_modules/playwright-core/index.mjs',
+    'file:///~/.claude/skills/gstack/node_modules/playwright-core/index.mjs',
   ];
   for (const u of FALLBACKS) {
     try { return await import(u); } catch {}
