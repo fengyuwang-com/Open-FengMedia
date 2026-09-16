@@ -77,3 +77,9 @@ Windows 上也可以直接双击 `start-webui.bat`（控制台）与 `setup.bat`
 - 不预测股价、不荐股、不攻击个人、不碰政治、不散播恐慌、不保证赚钱。
 - **密钥绝不入库。** 本仓库内不含任何真实密钥；`config/llm.local.json`、`ai-feng/config/settings.yaml` 等本地配置一律在 `.gitignore` 内。
 - 所有内容最后落到 fengyuwang.com。
+
+## 许可
+
+GNU AGPLv3，见 `LICENSE`。
+
+本仓库是脱敏后的公开版本：不含任何真实账号、密钥、本机路径或个人数据，示例配置均为占位值。
