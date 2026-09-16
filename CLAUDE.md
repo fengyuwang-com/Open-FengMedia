@@ -87,12 +87,12 @@ Newsletter 和 CRM 需要 Docker。不用时关掉，用时手动开：
 
 ```bash
 # 启动
-wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c~/FengOffice/newsletter && docker compose up -d"
-wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c~/FengOffice && docker compose up -d"
+wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c/FengProj/FengOffice/newsletter && docker compose up -d"
+wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c/FengProj/FengOffice && docker compose up -d"
 
 # 关闭
-wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c~/FengOffice/newsletter && docker compose down"
-wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c~/FengOffice && docker compose down"
+wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c/FengProj/FengOffice/newsletter && docker compose down"
+wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c/FengProj/FengOffice && docker compose down"
 
 # 查看状态
 wsl -d Ubuntu-24.04 -- bash -c "docker ps"

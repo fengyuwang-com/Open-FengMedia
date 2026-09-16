@@ -64,7 +64,7 @@
 
 ### 🤝 音乐家线交接待办（2026-09-12 快照，接手者照此干）
 - 断点现状：链路全绿；v3 巴赫校准闸已定版（真圣咏 203 首过闸 70.4%，AI 40 首仅 gen16 过 1）；唯一过闸产物 `output/notagen/pass_v3/gen16.mp3` 待人耳终审。
-- 接手第一步：查 `/d~/FengMedia/fengmusician/SUPERVISION.log` 尾部 + `nvidia-smi` 确认 GPU 空闲 + 看闸是否已产出新过闸曲（pass_v3/ 目录）。
+- 接手第一步：查 `/d/FengProj/FengMedia/fengmusician/SUPERVISION.log` 尾部 + `nvidia-smi` 确认 GPU 空闲 + 看闸是否已产出新过闸曲（pass_v3/ 目录）。
 - 待办优先级：①丰羽恢复监督 cron（当前 paused，恢复启用只能在 ZCode 界面操作，会话内无法恢复）；②丰羽人耳听 gen16.mp3 判过/废（机检≠巴赫，终审权在人）；③【已执行 2026-09-13】Anticipatory MT 续写线已跑通并首产 3/30 过闸（见上条销账），转为主力产线；④ChatMusician 文本控制调研（二期）。
 - 关键路径：引擎唯一物理目录 = 仓库内 `~/FengMedia/fengmusician/`（13G 二进制整目录 gitignore；原外部 junction 已删；自有代码以 `tools/fengmusician/` 入库版为准）。闸工具 `quality_gate_v3.py`（校准报告 quality_report_v3.md / CALIBRATION.log）；量产脚本与 venv `notagen/.venv`（torch cu121+music21）+ `notagen/batch2/batch_generate.py` 模式可复用；batch1 ABC 在 `output/notagen/batch/`、batch2 在 `notagen/batch2/`。
 - 纪律重申：0 过闸不渲染不交付、不许 ALL GREEN；降标准须先在 203 首圣咏重新标定；GPU 一次一任务；不跑回归。
@@ -93,6 +93,22 @@
 - [ ] E5 看门狗 bat（只备脚本，不入计划任务）
 - [ ] E6 photo_db 扩容词表备好（启用待丰羽定域）
 
+## Open 分发线（跨项目，2026-09-16 董事长睡前令；滚动账本 `~/_opendist/STATE.md`）
+
+**已全部 push 完成（2026-09-16 10:45，董事长明示 force 也可；本机需走 7897 代理，直连 GitHub 不通）**：
+media `master`+`main` 双分支 force（远端旧历史已覆盖）、invest `68069e4`、flygo `8d766a8`、office `fed3ae5`、orch `f4785b8`；私仓 `FengOffice` `80531cd` 推 gitee。远端已逐一 `ls-remote` 复核。
+FlyGo Release 已传：https://github.com/fengyuwang-com/Open-FlyGo/releases/tag/v2026.09.10-2037（5 个产物，尺寸已验；`assets.win.json` 为 Velopack 本地清单未传）。
+- [ ] 已修（本轮自助）：**「公开仓有、私仓不跟踪」的维护盲区**——office 的 `README.md` + 13 个 `newsletter/` 文件早就发布在公开仓，但私仓从未 `git add`，于是 sync（按 `git ls-files` 决定发布集）不会重新脱敏它们、prune 也不会删它们，公开仓那一份就此冻结。已把 13 个文件在私仓提交（`80531cd`，`.env`/`uploads/` 仍被忽略），重跑 `sync --all` 后 **14 个里 13 个逐字节相同**（= 冻结的那份正是流水线产物，无需再动公开仓）。invest/flygo/media/orch 同项检查为 0（invest 1、flygo 2 均为手工门面文件，已在 `exclude-private.txt` 登记为显式决定）。
+- [ ] 已修（本轮自助）：**office `docs/email-classification.md` 是一份个人收件箱快照**——红线扫描全绿、无密钥无路径，但「面试邀请 / 投递确认 / 猎头代发 / 求职状态更新」这些**行本身**就是一条「这个人在找工作」的横幅；文档还自称 `> 仓库已设为 **private**` 却躺在公开仓里（声明与事实相反，与 media 那次同源）。处置：分类逻辑与判定线索一字不动，示例值全部占位化（`<发件人>`/`<平台>`/`<机构>`/`<券商>`），规则固化进生成器（44/44 合成用例 + 真实语料归零），提交 `fed3ae5`
+- [ ] **尽快拍板：历史要不要重写**——五仓已 push，office 已发布历史里的 3 个 commit（`fyoutlook1`/`~/...`/Gmail Message-ID/author 邮箱身份串）与 orch 的 `100.123.90.16` 在远端翻得到；重写=再 filter-repo + 再 force，趁没人 clone 越早代价越小
+- [ ] 待拍板：方法论文档口径（media `docs/自主进化机制.md`、orch `自主进化通用方案.md`/`CEO-Playbook-v0.md`/`达成目标架构蓝图.md`/`skills/cao-ceo/`）——不含密钥路径但写透了内部运作方法。本轮只下线了「执行记录」，方法论原样保留
+- [ ] 待拍板：商业计划书类含定价文档（`商业计划书.md`、`docs/飞狗计划商业计划书_v5.0.md`、`docs/飞狗商业化技术总计划.md`）是否继续公开——首发时就在公开仓，撤不撤属对外策略，本轮未擅动
+- [ ] 待拍板：`open/.gitignore` 原样发布暴露内部结构提示（`.workbuddy/` 等）；第三方 skill 许可与 `skills/media-use/scripts/lib/telemetry.mjs` 上游 PostHog key
+- [ ] 待拍板：`webui/data/jobs.json`（含失败堆栈）与 `content/topics.json` 是否该发布
+- [ ] 待拍板（工程债）：`~/_mirror_work/` 整目录（opendist.py + 各仓 sanitize.json/exclude-private.txt + 五个复验工具）**不在任何 git 仓库里**，与「全代码铁律」相悖；建议整目录入库
+- [ ] 已修（子代理落地 `_tools/opendist.py`）：身份正则放宽为带边界的 `<user>*`（漏 `<user>` 等 8 处变体）；文本白名单补 `.template`/`.svg`/`.rc`/`.env *` 族；清单八进制转义路径解码（invest 曾有 60% 条目静默漏扫）；`read_list` 跳 `#`。修后五线重扫：公开树新增真实泄露=0。「无扩展名文件被跳过」经实测是假不成立，未改
+- [ ] 待拍板（换行符隐患）：全机 `core.autocrlf=true`，五个公开仓都没有 `.gitattributes`。新克隆/检出后工作区变 CRLF，再跑 `sync` 会把 CRLF 写进 open 树，造成「整文件都变了」的假 diff（`sync` 已对逐文件规则做 LF/CRLF 双形态尝试，所以不会静默漏脱敏；`git add` 会归一化回 LF，已提交内容不受影响）。根治办法：每个公开仓加 `.gitattributes`（`* text=auto eol=LF`）后 `git add --renormalize .`。**本轮未擅自添加**（会改动公开仓内容）
+
 ## 待丰羽拍板
 
 - [ ] step6 按条归因死路径：topics.json 40 条全无 id 字段、step0 不写 id，按条归因现网永不命中——需 step0/step1 补 topic id 或改归因键（2026-09-10 审查留档）
@@ -105,4 +121,4 @@
 - [ ] P0 垫基（下线的前提）：①文案结构真门搬 Python（project-api.ts:210 validateScript 六规则→pipeline/lib，TS/Py 双端共用，否则拆 UI 手后 AI 路无反爬/质检）②补 AI 侧无路孤儿：leads 状态机 CLI（score/draft/drop/signals 裁决，序号+outreach 记账逻辑在 leads-store.ts 需移植）+ topic CLI（增/改/scaffold）③工作区现存 3 文件改动（no-store+导航位）先行 commit
 - [ ] P1 按钮下线改只读（15 个 C 类写端点）：首页三按钮/项目详情阶段执行/harness draft·process/topics 增改 scaffold/leads-pool 干活按钮 → 全改 job 状态只读展示 + "对 AI 说"指路；例外保留不动=approve/mark-sent/receipt/release/总开关/aifeng/llm直连/PUT script（人审编辑）；策略=前端摘按钮、端点代码保一个版本周期再硬删
 - [ ] P2 看板增强（让不懂的人看懂）：首页"AI 此刻在干什么"实时 job 流（源=harness jobs/队列状态）；各页指引条+人机分工图例；（可选，联 73 轮拍板）六引擎页按 76 轮定调只做状态展示不做操作入口
-- [ ] P3 清尾：/api/prompt/generate 并入 build（功能重叠）；三处重复立项收敛一处（保 prompt/submit+save A2，scaffold 降级为指路）；僵尸 i18n 键清理
+- [ ] P3 清尾：/api/prompt/generate 并入 build（功能重叠）；三处重复立项收敛一处（保 prompt/submit+save A2，scaffold 降级为指路）；僵尸 i18n 键清理- [x] 已办（董事长明示 filter-repo + force，2026-09-16）：**五仓历史全部重写并 force push**——blob 全量过 sanitize 规则重刷（flygo/orch 补 Tailscale IP、office 补 GuardForce/hashkey、media 补 <sync-disk>/FengVault 结构路径；commit 身份统一 `fengyuwang-com <fengyuwang-com@users.noreply.github.com>`、消息过同套脱敏）；每仓重写前后 HEAD^{tree} 逐字节一致（发布面 0 变化）；全历史红线扫描归零（剩 2 已知误报：哈希 URL 子串 `<user>`、压缩 JS 子串 `elaine`）。备份 `_mirror_work\_backup\<line>-open-prehistory.bundle`。新 tips：media master`1b6259d`/main`b3a5364`、invest `42e10ec`、flygo `b96a5ec`、office `2588f01`、orch `41bd4d7`（orch 库名 Open-FengOrchestrator）。

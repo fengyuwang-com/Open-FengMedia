@@ -12,8 +12,8 @@ echo.
 
 REM 1. 启动 Docker 服务 (via WSL2)
 echo [1/5] 启动 Docker 服务 (WSL2) ...
-wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c~/FengOffice/newsletter && docker compose up -d" 2>nul && echo   ✅ Listmonk → http://localhost:9000 || echo   ⚠️  Listmonk 启动失败
-wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c~/FengOffice && docker compose up -d" 2>nul && echo   ✅ Twenty CRM → http://localhost:3002 || echo   ⚠️  CRM 启动失败
+wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c/FengProj/FengOffice/newsletter && docker compose up -d" 2>nul && echo   ✅ Listmonk → http://localhost:9000 || echo   ⚠️  Listmonk 启动失败
+wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/c/FengProj/FengOffice && docker compose up -d" 2>nul && echo   ✅ Twenty CRM → http://localhost:3002 || echo   ⚠️  CRM 启动失败
 echo.
 
 REM 2. 设置 Windows 定时任务
